@@ -33,6 +33,17 @@ Theorem.
   \`Fiber.six\` (about \(18.59\%\) above the threshold).
 - **Section 6 and Appendix A.** Four open simplification problems, including Problem 6.4
   on independent interval parameters, and historical observations.
+- **Appendix B (direct deduction from the public degree-four bound).** Uses only the public
+  Lean bound \(\texttt{c4\_lt}\), \(z^p<2^{74}\), from \(\texttt{Cyclic.Rational}\). The parity
+  bound leaves only \(p=5\) and \(p=7\), and elementary arguments exclude both
+  (\(z\le 28{,}526\) and \(z\le 1{,}521\) respectively). This bypasses the custom
+  specializations of Proposition 4.1.
+- **Appendix C (how weak a height bound would suffice?).** An elementary lower bound
+  \(x+y\ge\min\{(6p+1)^p,\,p^{2p-1}\}\) shows that an upper bound \(T\le 2^{100}\) would
+  suffice for all primes \(p\ge 5\); a hand calculation modulo 11 raises this to \(2^{186}\),
+  and finite residue checks raise it to \(2^{655}\). It also states an unproved restricted
+  target \(T\le 2^K\operatorname{rad}(UVT)^{3/2}\) for primitive sums of 5-full integers and
+  notes a limitation of an elementary lattice approach. No new upper bound is proved.
 
 The note does **not** prove FLT independently of OpenAI's preprint: every upper height bound
 used in it depends on the results of the preprint or their counterparts in the Lean development.
@@ -54,6 +65,8 @@ paper/flt-simplification.tex     LaTeX source
 paper/flt-simplification.pdf     compiled paper
 scripts/verify_paper.py          checks every numerical and algebraic claim in the paper
 scripts/audit_lean_deps.py       reproduces the Section 4 Lean dependency counts
+lean/Direct74.lean               Appendix B: Lean 4 proof from the public c4_lt bound
+lean/CeilingChecks.lean          Appendix C: finite modular and numerical certificates
 LICENSE                          MIT
 \`\`\`
 
@@ -89,6 +102,17 @@ The script checks:
   \(\tfrac12\bigl(1-\sqrt{1-e^{-2S}}\bigr)\), the independent-parameter suprema
   \(0.3952869\ldots>1/3\) on \`Fiber.six\` and \(0.09882\ldots>1/12\) on the cover \(X\), and the
   margin of about \(18.59\%\) above \(1/3\).
+- **Appendix B:** \(28{,}526^5<2^{74}<28{,}527^5\), \(1{,}521^7<2^{74}<1{,}522^7\),
+  \(5^9=1{,}953{,}125>57{,}052=2\cdot 28{,}526\), \(7^6=117{,}649>3{,}042=2\cdot 1{,}521\),
+  \(1+128+2{,}187=2{,}316\), and that \(1{,}158\) and \(1{,}030\) are both even.
+- **Appendix C:** the six values of \(P_5(-2,e,f)\bmod 11\) (\(2,10,9,1,10,3\)),
+  \(5^9\cdot 11^5=314{,}552{,}734{,}375>2^{38}\) and \(2^{5\cdot 38-4}=2^{186}\); Python
+  transcriptions of \(\texttt{firstTest}\) and \(\texttt{secondTest}\) from
+  \(\texttt{lean/CeilingChecks.lean}\) with the \(|S|^2\) table values; the size bounds
+  \(2^{100}<L(5,1)<2^{101}\), \(2^{186}<L(5,11)<2^{187}\),
+  \(2^{655}<L(5,11\cdot 61\cdot 71\cdot 101)<2^{656}\), \(L(7,29\cdot 71)>2^{788}\),
+  \(67^{121}/2^{10}>2^{723}\) and \(L(11,1)>2^{789}\); and
+  \(\tfrac12+(\tfrac12+2.020/\log 2)/655\approx 0.505213\).
 - **Decimal audit:** every decimal printed with \(\ldots\) in \`paper/flt-simplification.tex\` is a
   truncation of the exact value, not a rounding.
 
@@ -126,6 +150,34 @@ The script also prints the pruned import lists for \`Main.lean\`, \`Pair.lean\` 
 are imported directly by \`Beal/\`, and transitively they depend on 271 modules outside
 \`Beal/\` (78,278 lines). It exits with status 0 and prints \`ALL COUNTS MATCH THE PAPER.\`
 when every count matches.
+
+## Check the Lean files
+
+**`lean/Direct74.lean`** (Appendix B) imports only `OAI.NumberTheory.Beal.Cyclic.Rational`.
+It takes `Global Shape.Local` as an input, derives `z^p < 2^74` from `(rationalBounds G).c4_lt`,
+and excludes primitive solutions of exponents 5 and 7. Run it inside a checkout of
+[`openai/math`](https://github.com/openai/math) at commit `25d68c0`, which pins Lean 4.34.1 and
+Mathlib `d13f23b7`:
+
+```bash
+git clone https://github.com/openai/math.git
+cd math/lean && git checkout 25d68c071b4859f800ddbe07a3d51f37830104d2
+lake exe cache get          # optional: download prebuilt Mathlib
+lake build OAI.NumberTheory.Beal.Cyclic.Rational
+cp /path/to/flt-computer-free/lean/Direct74.lean .
+lake env lean Direct74.lean
+```
+
+**`lean/CeilingChecks.lean`** (Appendix C) is standalone (Lean 4.34.1, `import Std` only, no
+Mathlib or `openai/math` dependency):
+
+```bash
+cd lean
+lean CeilingChecks.lean
+```
+
+It checks the modular tests and the numerical threshold comparisons of Appendix C. It does
+not formalize the surrounding reduction, and it does not prove any upper height bound.
 
 ## Rebuild the PDF
 

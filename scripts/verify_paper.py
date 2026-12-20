@@ -16,6 +16,11 @@ Reproduces and asserts every numerical and algebraic claim in:
     and dense-grid sanity checks)
   - Remark 5.2 & Problem 6.4 (independent-interval one-layer suprema and the
     ~18.59% margin above the threshold 1/3 on Fiber.six)
+  - Appendix B (direct deduction from the public bound z^p < 2^74: size bounds for
+    p = 5 and p = 7, and the exponent-five and exponent-seven endgames)
+  - Appendix C (Proposition C.1, the mod-11 hand calculation, Python transcriptions of
+    firstTest and secondTest from lean/CeilingChecks.lean, the L(p, Q) size bounds, and the
+    one-layer threshold 0.505213...)
   - Decimal audit: every decimal printed with \ldots in the paper source is a
     truncation (not a rounding) of the exact value
 
@@ -563,6 +568,124 @@ def verify_decimal_audit() -> None:
     check("No rounded \\ldots decimals remain (0.39529, 0.08020, 0.16040)", not stale, f"stale={stale}")
 
 
+
+def _powers(p: int, q: int) -> list:
+    out = []
+    for a in range(q):
+        r = pow(a, p, q)
+        if r not in out:
+            out.append(r)
+    return out
+
+
+def first_test(p: int, q: int) -> bool:
+    """Python transcription of firstTest in lean/CeilingChecks.lean."""
+    s = [a for a in _powers(p, q) if a != 0]
+    return (
+        p not in s
+        and all((a + 1) % q not in s for a in s)
+        and all(a == b or pow(a, p, q) != pow(b, p, q) for a in s for b in s)
+    )
+
+
+def second_test(p: int, q: int, d: int) -> bool:
+    """Python transcription of secondTest in lean/CeilingChecks.lean."""
+    s = _powers(p, q)
+    return (
+        (p * d) % q == 1
+        and d < q
+        and all(
+            (pow(q + e + f - d, p) + pow(q + d + f - e, p) + pow(q + d + e - f, p)) % q != 0
+            for e in s
+            for f in s
+        )
+    )
+
+
+def _P(p: int, D: int, E: int, F: int) -> int:
+    return (E + F - D) ** p + (D + F - E) ** p + (D + E - F) ** p
+
+
+def _L(p: int, Q: int) -> int:
+    return (p ** (2 * p - 1) * Q ** p) ** p // 2 ** (p - 1)
+
+
+def verify_appendix_b() -> None:
+    print("\n7. Appendix B (direct deduction from the public bound z^p < 2^74)")
+    check("28,526^5 < 2^74 < 28,527^5 (so z <= 28,526)", 28526**5 < 2**74 < 28527**5)
+    check("1,521^7 < 2^74 < 1,522^7 (so z <= 1,521)", 1521**7 < 2**74 < 1522**7)
+    check("p = 11: 11 * 10 = 110 > 74, so p(p-1) < 74 leaves only p = 5, 7", 11 * 10 > 74 and 7 * 6 < 74)
+    check("5^9 == 1,953,125 > 57,052 == 2 * 28,526", 5**9 == 1_953_125 and 5**9 > 57052 == 2 * 28526)
+    check("7^6 == 117,649 > 3,042 == 2 * 1,521", 7**6 == 117_649 and 7**6 > 3042 == 2 * 1521)
+    seventh = [k**7 for k in range(1, 8)]
+    check("Seventh powers below 3,042 are 1, 128, 2,187, 16,384, ...", seventh[:4] == [1, 128, 2187, 16384], f"{seventh[:4]}")
+    check("1 + 128 + 2,187 == 2,316", 1 + 128 + 2187 == 2316)
+    z = 2316 // 2
+    check("2,316 / 2 == 1,158 is even, and 1,158 - 128 == 1,030 is even", 2316 % 2 == 0 and z == 1158 and z % 2 == 0 and (z - 128) == 1030 and (z - 128) % 2 == 0)
+
+
+def verify_appendix_c() -> None:
+    print("\n8. Appendix C (how weak a height bound would suffice)")
+    # Proposition C.1
+    ok = True
+    for p in [5, 7, 11, 13, 17, 19, 23, 29, 31]:
+        Dp = min((6 * p + 1) ** p, p ** (2 * p - 1))
+        ok = ok and Dp > 2 * (3 * p) ** p
+    check("D_p = min{(6p+1)^p, p^(2p-1)} > 2 (3p)^p for primes 5 <= p <= 31", ok)
+    check("p^(p-1)/3^p >= 5^4/3^5 > 2 at p = 5 (the ratio is increasing)", 5**4 * 1 > 2 * 3**5 and 625 > 486)
+    check("n^p == n (mod 6p) for p = 5, 7, 11 and 0 <= n < 6p (spot check via 2, 3, p)",
+          all(pow(n, p, m) == n % m for p in (5, 7, 11) for m in (2, 3, p) for n in range(6 * p)))
+    check("p = 5: D_5 = min{31^5, 5^9} == 5^9", min(31**5, 5**9) == 5**9)
+    check("5^16 > 2^37 and 5^13 > 2^30, hence 5^45 > 2^104", 5**16 > 2**37 and 5**13 > 2**30 and 5**45 > 2**104 and 3 * 16 + 13 == 45 + 16)
+    check("5^45 / 2^4 = 5^45/16 > 2^100", 5**45 > 16 * 2**100)
+    check("p >= 7: (6p+1)^p >= 43^7 > 2^35 and p^(2p-1) >= 7^13 > 2^35", 43**7 > 2**35 and 7**13 > 2**35)
+
+    # Hand calculation mod 11
+    vals = [_P(5, -2, e, f) % 11 for (e, f) in [(-1, -1), (-1, 0), (-1, 1), (0, 0), (0, 1), (1, 1)]]
+    check("P_5(-2, e, f) mod 11 for the six pairs == 2, 10, 9, 1, 10, 3", vals == [2, 10, 9, 1, 10, 3], f"values={vals}")
+    check("5^(-1) == -2 (mod 11)", (5 * 9) % 11 == 1 and (-2) % 11 == 9)
+    check("5^9 * 11^5 == 314,552,734,375 > 2^38", 5**9 * 11**5 == 314_552_734_375 and 5**9 * 11**5 > 2**38)
+    check("2^(5*38 - 4) == 2^186 and (2^38)^5 / 2^4 == 2^186", 5 * 38 - 4 == 186 and (2**38) ** 5 // 2**4 == 2**186)
+    check("L(5, 11) > 2^186", _L(5, 11) > 2**186)
+
+    # Finite certificate: Lean-equivalent tests
+    check("firstTest(5, 11) == true", first_test(5, 11))
+    check("firstTest(7, 29) == true", first_test(7, 29))
+    five = [(5, 11, 9), (5, 61, 49), (5, 71, 57), (5, 101, 81)]
+    seven = [(7, 29, 25), (7, 71, 61)]
+    for p, q, d in five + seven:
+        S = _powers(p, q)
+        zeros = sum(1 for e in S for f in S if _P(p, d, e, f) % q == 0)
+        check(f"secondTest({p}, {q}, {d}) == true; |S|^2 == {len(S)**2}, zero count == {zeros}",
+              second_test(p, q, d) and zeros == 0)
+    rows = {(5, 11): 9, (5, 61): 169, (5, 71): 225, (5, 101): 441, (7, 29): 25, (7, 71): 121}
+    check("Table |S|^2 values 9, 169, 225, 441, 25, 121 match",
+          all(len(_powers(p, q)) ** 2 == v for (p, q), v in rows.items()))
+    check("Nonzero pth powers: S* = {+-1} mod 11 (p=5), {+-1, +-12} mod 29 (p=7)",
+          sorted(a for a in _powers(5, 11) if a) == [1, 10] and sorted(a for a in _powers(7, 29) if a) == [1, 12, 17, 28])
+
+    # Size bounds, as in CeilingChecks.sizes
+    L51 = _L(5, 1)
+    check("2^100 < L(5, 1) < 2^101", 2**100 < L51 < 2**101, f"log2 L = {L51.bit_length() - 1}")
+    L511 = _L(5, 11)
+    check("2^186 < L(5, 11) < 2^187", 2**186 < L511 < 2**187)
+    L5 = _L(5, 11 * 61 * 71 * 101)
+    check("2^655 < L(5, 11*61*71*101) < 2^656", 2**655 < L5 < 2**656)
+    check("2^788 < L(7, 29*71)", 2**788 < _L(7, 29 * 71))
+    check("2^723 < 67^121 / 2^10", 2**723 < 67**121 // 2**10)
+    check("2^789 < L(11, 1)", 2**789 < _L(11, 1))
+    check("p >= 11: min(67^11, 11^21) > 2^66", min(67**11, 11**21) > 2**66)
+
+    # Reduction (*): K = 19 -> 2^184, K = 66 -> 2^654; lattice T > 32
+    check("10*19 - 6 == 184 and 10*66 - 6 == 654", 10 * 19 - 6 == 184 and 10 * 66 - 6 == 654)
+    check("T^(1/5)/2 > 1 for T > 32 (since 2^5 = 32)", 33 ** 0.2 / 2 > 1 and 2**5 == 32)
+
+    # One-layer model
+    v = 0.5 + (0.5 + 2.020 / math.log(2.0)) / 655
+    check("1/2 + (1/2 + 2.020/log 2)/655 = 0.505213...", abs(v - 0.505213) < 5e-7 and v > 0.5,
+          f"value={v:.9f}")
+    check("0.505213 is the correctly rounded value (printed with \\approx) and exceeds 1/2", round(v, 6) == 0.505213 and v > 0.5)
+
 def main() -> int:
     verify_theorem_2_5()
     verify_section_3()
@@ -571,6 +694,8 @@ def main() -> int:
     verify_section_4_monotonicity()
     verify_independent_parameters()
     verify_decimal_audit()
+    verify_appendix_b()
+    verify_appendix_c()
     print()
     if FAILURES == 0:
         print("ALL CHECKS PASSED.")
