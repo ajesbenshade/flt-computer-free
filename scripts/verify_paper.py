@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""
+r"""
 Standalone verification script for:
   "A Computer-Free Deduction of Fermat's Last Theorem from a Height Bound for
    Full Integers" (Aaron Esbenshade, December 20, 2026)
@@ -9,8 +9,15 @@ Reproduces and asserts every numerical and algebraic claim in:
   - Proposition 3.1 & Remark 3.2 (cover-X refined bound 2^36, general C_X bound 2^41,
     147^5 < 2^36 < 148^5)
   - Proposition 4.1 & Table 3 (Fiber.four specialization for M = 4, 5, 7, 11, 37, inf)
+  - Section 4 discussion after Table 3 (monotonicity of the unit gains, j_M and beta_M in M;
+    beta_7 < 39.78 < 42 <= p(p-1) for primes p >= 7)
   - Proposition 5.1 & Table 4 (exact analytical one-layer suprema, discriminants,
-    maximizers, flag activation thresholds, and dense-grid sanity checks)
+    maximizers, flag activation thresholds, the shortened activity chain in (iii),
+    and dense-grid sanity checks)
+  - Remark 5.2 & Problem 6.4 (independent-interval one-layer suprema and the
+    ~18.59% margin above the threshold 1/3 on Fiber.six)
+  - Decimal audit: every decimal printed with \ldots in the paper source is a
+    truncation (not a rounding) of the exact value
 
 Uses only the Python 3 standard library.
 """
@@ -313,12 +320,12 @@ def verify_section_5() -> None:
     mX = 0.25 - 0.125 * sigma
     mX_lean = 0.5 - 0.25 * sigma
     check(
-        "(iv) Cover X: m_X = m_6 / 4 = 0.08020... < 1/12",
+        "(iv) Cover X: m_X = m_6 / 4 = 0.08019... < 1/12",
         abs(mX - m6 / 4.0) < 1e-15 and mX < 1.0 / 12.0,
         f"m_X={mX:.10f}",
     )
     check(
-        "(iv) Cover X (Lean units): m_6 / 2 = 0.16040... < 1/6",
+        "(iv) Cover X (Lean units): m_6 / 2 = 0.16039... < 1/6",
         abs(mX_lean - m6 / 2.0) < 1e-15 and mX_lean < 1.0 / 6.0,
         f"m_X_lean={mX_lean:.10f}",
     )
@@ -412,7 +419,7 @@ def verify_independent_parameters() -> None:
     best2 = max(vs_short) + max(vs_long)
     m6 = 1.0 - 0.5 * math.sqrt(3.0 - 2.0 / math.sqrt(3.0))
     check(
-        "Fiber.six: sup_{T1,T2>1} [g_1(S_short;T1) + g_1(S_long;T2)] = 0.39529... > 1/3",
+        "Fiber.six: sup_{T1,T2>1} [g_1(S_short;T1) + g_1(S_long;T2)] = 0.3952869... > 1/3",
         abs(indep_six - 0.39528691116) < 1e-9 and indep_six > 1.0 / 3.0 and abs(best2 - indep_six) < 1e-6,
         f"exact={indep_six:.10f}, 2D grid={best2:.10f}, common-T sup={m6:.10f}",
     )
@@ -420,6 +427,12 @@ def verify_independent_parameters() -> None:
         "Fiber.six: independent supremum exceeds the common-T supremum m_6",
         indep_six > m6,
         f"{indep_six:.10f} > {m6:.10f}",
+    )
+    margin = (indep_six - 1.0 / 3.0) / (1.0 / 3.0)
+    check(
+        "Fiber.six: independent supremum exceeds the threshold 1/3 by about 18.59%",
+        abs(margin - 0.18586073) < 1e-7 and round(margin * 100.0, 2) == 18.59,
+        f"margin={margin * 100.0:.4f}%",
     )
     indep_X = indep_six / 4.0
     check(
@@ -440,13 +453,124 @@ def verify_independent_parameters() -> None:
         f"value={indep_four:.10f}",
     )
 
+def verify_section_4_monotonicity() -> None:
+    print("\n3b. Section 4 discussion after Table 3 (monotonicity in M; conditional exclusion of primes p >= 7)")
+    q = 21.0 / 8.0
+    expense = 2.020
+    cap = 5.0 / 6.0
+
+    def unit_gain(M: float, s_true: bool) -> float:
+        d = (M - 1.0) / M
+        sigma = 0.0 if s_true else 0.5 * math.log(2.0)
+        return 2.0 * (math.exp(-sigma / 2.0) * math.sqrt(q) * math.sqrt(d * (2.0 - d)) - 1.0) / (q - 1.0)
+
+    def j_of(M: float) -> float:
+        d = (M - 1.0) / M
+        return min(cap * d, 0.5 * (unit_gain(M, True) + unit_gain(M, False)))
+
+    def beta_of(M: float) -> float:
+        return (0.5 + expense / math.log(2.0)) / (j_of(M) - 0.5)
+
+    Ms = list(range(4, 1001))
+    inc_true = all(unit_gain(M + 1, True) > unit_gain(M, True) for M in Ms)
+    inc_false = all(unit_gain(M + 1, False) > unit_gain(M, False) for M in Ms)
+    inc_cap = all(cap * (1 - 1 / (M + 1)) > cap * (1 - 1 / M) for M in Ms)
+    avg_binds = all(0.5 * (unit_gain(M, True) + unit_gain(M, False)) < cap * (1 - 1 / M) for M in Ms)
+    check(
+        "unitGain(M, true), unitGain(M, false) and cap*(M-1)/M strictly increase for 4 <= M <= 1000 (average binds, not the cap)",
+        inc_true and inc_false and inc_cap and avg_binds,
+    )
+    inc_j = all(j_of(M + 1) > j_of(M) for M in Ms)
+    dec_beta = all(beta_of(M + 1) < beta_of(M) for M in Ms)
+    check(
+        "j_M strictly increasing and beta_M strictly decreasing for 4 <= M <= 1000, with j_M > 1/2",
+        inc_j and dec_beta and all(j_of(M) > 0.5 for M in Ms),
+        f"beta_4={beta_of(4):.5f}, beta_7={beta_of(7):.5f}, beta_1000={beta_of(1000):.5f}",
+    )
+    b7 = beta_of(7)
+    check(
+        "M = 7: beta_7 < 39.78 (upward-rounded) < 42 = 7 * 6 <= p(p-1) for every prime p >= 7",
+        b7 < 39.78 < 42.0 and 7 * 6 == 42 and all(p * (p - 1) >= 42 for p in (7, 11, 13, 37, 101)),
+        f"beta_7={b7:.5f}",
+    )
+    # p-full implies 7-full for p >= 7, so the M = 7 conclusion applies to every prime exponent p >= 7.
+    check(
+        "For prime p >= 7, z^p < 2^beta_7 < 2^39.78 < 2^42 <= 2^(p(p-1)) < z^p would be contradictory",
+        all(b7 < 39.78 < 42 <= p * (p - 1) for p in (7, 11, 13, 17, 19, 23, 37)),
+    )
+
+
+def verify_decimal_audit() -> None:
+    print("\n6. Decimal audit (decimals printed with \\ldots in paper/flt-simplification.tex are truncations)")
+    import os
+    import re
+    from decimal import Decimal, getcontext
+
+    tex = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "paper", "flt-simplification.tex")
+    if not os.path.exists(tex):
+        check("paper/flt-simplification.tex found for decimal audit", False, tex)
+        return
+    getcontext().prec = 60
+    D = Decimal
+    s3 = D(3).sqrt()
+    ln = lambda x: x.ln()
+    delta = D("0.10729") - D(1) / 12
+    sig = (3 - 2 / s3).sqrt()
+    m6 = 1 - sig / 2
+    indep = (1 - (1 - s3 / 2).sqrt()) / 2 + (1 - (1 - s3 / 6).sqrt()) / 2
+    # Fiber.four local max for T > 2: maximize ((1 + 1/sqrt2) t - 2)/(t^2 - 1)
+    a = 1 + 1 / D(2).sqrt()
+    lo, hi = D("1.5"), D("2.5")
+    f = lambda t: a * (t * t - 1) - 2 * t * (a * t - 2)
+    for _ in range(250):
+        mid = (lo + hi) / 2
+        if (f(mid) > 0) == (f(lo) > 0):
+            lo = mid
+        else:
+            hi = mid
+    local4 = (a * lo - 2) / (lo * lo - 1)
+    exact = {
+        "0.0239566": delta,
+        "0.36786": ln(D("2.087")) / 2,
+        "0.22385": (D(1) / 4 + D(5) / 36) * ln(D(3)) + D("-0.31891") + ln(D(2)) / 6,
+        "24.7112": (D("0.368") + D("0.224")) / delta,
+        "28.3219": (D("0.368") + D("0.31050")) / delta,
+        "0.63397": (3 - s3) / 2,
+        "0.32079": m6,
+        "0.08019": m6 / 4,
+        "0.16039": m6 / 2,
+        "0.47899": local4,
+        "0.3952869": indep,
+        "0.09882": indep / 4,
+    }
+    src = open(tex, encoding="utf-8").read()
+    found = [m.group(1) for m in re.finditer(r"(\d+\.\d+)\s*(?:\\ldots|\.\.\.|\\dots)", src)]
+    unknown = sorted(set(found) - set(exact))
+    check("Every decimal followed by \\ldots in the source is a known audited value", not unknown and len(found) > 0,
+          f"{len(found)} occurrences, unknown={unknown}")
+    bad = []
+    for k in sorted(set(found)):
+        if k in exact:
+            v = exact[k]
+            digits = len(k.split(".")[1])
+            trunc = v.quantize(D(1).scaleb(-digits), rounding="ROUND_DOWN")
+            ok = D(k) == trunc and v >= D(k)
+            print(f"        {k}\\ldots  exact={str(v)[:digits + 8]}  {'truncation' if ok else 'NOT A TRUNCATION'}")
+            if not ok:
+                bad.append(k)
+    check("All printed \\ldots decimals are truncations of the exact values", not bad, f"bad={bad}")
+    stale = [k for k in ("0.39529", "0.08020", "0.16040") if re.search(re.escape(k) + r"\s*\\ldots", src)]
+    check("No rounded \\ldots decimals remain (0.39529, 0.08020, 0.16040)", not stale, f"stale={stale}")
+
 
 def main() -> int:
     verify_theorem_2_5()
     verify_section_3()
     verify_table_3()
     verify_section_5()
+    verify_section_4_monotonicity()
     verify_independent_parameters()
+    verify_decimal_audit()
     print()
     if FAILURES == 0:
         print("ALL CHECKS PASSED.")

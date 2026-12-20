@@ -46,11 +46,11 @@ The purpose of this note is expository. We isolate what the results of \cite{OAI
 \item In Section~\ref{sec:endgame} we show that the second inequality of Theorem~1.2 of \cite{OAI} gives $z^n<2^{42}$ for primitive solutions of $x^n+y^n=z^n$ with $n\ge 4$ (Proposition~\ref{prop:42}). We prove an elementary bound $z>2^{p-1}$ (Lemma~\ref{lem:parity}), and we deduce that, given Theorem~1.2, the remaining cases of FLT can be settled by hand (Theorem~\ref{thm:endgame}).
 \item In Section~\ref{sec:refined} we derive a refined bound $z^n<2^{36}$ from the preprint's degree-$12$ cover $X$ alone.
 \item In Section~\ref{sec:lean} we compare the route to FLT in the preprint with the route in the Lean formalization, report a dependency audit of the Lean sources, and compute the effect of specializing the degree-$4$ cover bound to exponents $M\ge 5$ (Proposition~\ref{prop:fiber}).
-\item In Section~\ref{sec:obstructions} we prove that one-layer proximity estimates on \code{Fiber.three} and \code{Fiber.four} cannot clear the thresholds of the two-layer estimates (Proposition~\ref{prop:onelayer}), and in Section~\ref{sec:problems} we state three open simplification problems.
+\item In Section~\ref{sec:obstructions} we determine the exact one-layer gain suprema for four covers under a common-interval restriction (Proposition~\ref{prop:onelayer}). We also show that allowing independent interval parameters would exceed the required threshold on the degree-six cover (Remark~\ref{rem:commonT}). In Section~\ref{sec:problems} we state four open simplification problems.
 \item Appendix~\ref{sec:margin} collects historical observations on Fermat's margin note, keeping the citation in \cite{OAI} separate from external historiography.
 \end{enumerate}
 
-\paragraph{What is not claimed.} We do not prove FLT independently of \cite{OAI}. Every bound on $z^n$ used below is imported from Theorem~1.2 of \cite{OAI} or from the Lean development. We do not claim that the core spectral height inequality \cite[Theorem~3.3]{OAI31} admits an elementary or seventeenth-century proof, and we do not claim to know what Fermat had in mind.
+\paragraph{What is not claimed.} We do not prove FLT independently of \cite{OAI}. Every upper height bound used below depends on the results of \cite{OAI} or their counterparts in the Lean development. We do not claim that the core spectral height inequality \cite[Theorem~3.3]{OAI31} admits an elementary or seventeenth-century proof, and we do not claim to know what Fermat had in mind.
 
 \paragraph{Sources and conventions.} Theorem, lemma and section numbers of the preprint refer to \cite{OAI}. Lean module names refer to \code{openai/math} at commit \code{25d68c071b4859f800ddbe07a3d51f37830104d2}. As in \cite{OAI}, a nonzero integer is \emph{$r$-full} if every prime dividing it occurs to order at least $r$; $T_1+T_2+T_3=0$ is a \emph{primitive sum} if the $T_i$ are pairwise coprime nonzero integers; and
 \[
@@ -305,7 +305,7 @@ $\infty$ & $0.763305$ & $0.446040$ & $0.604673$ & $0.104673$ & $32.62$ & --- \\
 \label{tab:fiber}
 \end{table}
 
-The hypothesis in Proposition~\ref{prop:fiber} is a numerical computation together with the assumption that the existing formal argument, which invokes \code{Valid} at $M=4$, can be run at $M\ge 5$ when $T$ is $M$-full. We have not formalized this. For FLT with prime exponent $p\ge 5$, all three terms are $p$-full, so one may take $M=p$. The table then suggests $z^p<2^{50.52}$ for $p=5$, and $z<2$ for $p\ge 37$, which would exclude all primes $p\ge 37$ without any finite search. Since Section~\ref{sec:endgame} already removes the finite search given Theorem~1.2, we record this only as a structural observation about the Lean development.
+The hypothesis in Proposition~\ref{prop:fiber} is a numerical computation together with the assumption that the existing formal argument, which invokes \code{Valid} at $M=4$, can be run at $M\ge 5$ when $T$ is $M$-full. We have not formalized this. For FLT with prime exponent $p\ge 5$, all three terms are $p$-full, so one may take $M=p$. The table then suggests $z^p<2^{50.52}$ for $p=5$, and $z<2$ for $p\ge 37$, which would exclude all primes $p\ge 37$ without any finite search. Combined with the parity bound, the same specialization already excludes every prime $p\ge 7$. Indeed, the specialized unit gains are strictly increasing in $M$ for $M\ge 4$: $d=(M-1)/M$ is strictly increasing, hence so is $d(2-d)=1-1/M^2$, and therefore so are $\mathrm{unitGain}(M,\mathrm{true})$, $\mathrm{unitGain}(M,\mathrm{false})$ and the cap bound $\tfrac56\cdot\tfrac{M-1}{M}$. Consequently $j_M$ is strictly increasing, and, since $j_M>\tfrac12$ and the numerator of $\beta_M$ is constant, $\beta_M$ is strictly decreasing in $M$. Now let $p\ge 7$ be prime. For a primitive solution of exponent $p$, all three terms are $p$-full, hence $7$-full, so the conclusion of Proposition~\ref{prop:fiber} at $M=7$ would give $z^p<2^{\beta_7}<2^{39.78}$, while Lemma~\ref{lem:parity} gives $z^p>2^{p(p-1)}\ge 2^{7\cdot 6}=2^{42}$. These are incompatible. Thus, under the same unformalized hypothesis as above, now taken at $M=7$, the degree-$4$ cover alone would exclude every prime exponent $p\ge 7$; monotonicity gives the still smaller ceiling $z^p<2^{\beta_p}\le 2^{\beta_7}$ if the specialization is instead run at $M=p$. Since Section~\ref{sec:endgame} already removes the finite search given Theorem~1.2, we record this only as a structural observation about the Lean development.
 \section{Analytical limitations of one-layer proximity estimates}
 \label{sec:obstructions}
 
@@ -333,10 +333,10 @@ Cover & Combination of $g_1$ & One-layer supremum & Threshold\\
 Lean \code{Fiber.three} & sum of two short flags & $\dfrac{3-\sqrt3}{2}=0.63397\ldots$ & $2/3$\\[8pt]
 Lean \code{Fiber.four} & sum of flags $0$ and $\tfrac12\log 2$ & $1/2$ (approached as $T\to1^+$) & $1/2$\\[6pt]
 Lean \code{Fiber.six}, cover $D$ & sum of short and long flags & $1-\dfrac12\sqrt{3-\dfrac{2}{\sqrt3}}=0.32079\ldots$ & $1/3$\\[10pt]
-Cover $X$ & quarter of the sum of short and long flags & $\dfrac14-\dfrac18\sqrt{3-\dfrac{2}{\sqrt3}}=0.08020\ldots$ & $1/12$\\[6pt]
+Cover $X$ & quarter of the sum of short and long flags & $\dfrac14-\dfrac18\sqrt{3-\dfrac{2}{\sqrt3}}=0.08019\ldots$ & $1/12$\\[6pt]
 \bottomrule
 \end{tabular}
-\caption{One-layer suprema as $n\to\infty$. All four suprema are exact and are proved analytically in Proposition~\ref{prop:onelayer} from the closed form for $g_1$ displayed above. The second column gives the combination of per-flag gains $g_1$ whose supremum is tabulated. On the three Lean fibres it is a sum, equal to the average of the corresponding unit gains $u=2g_1$. On the cover $X$ it is a quarter of a sum in the units of Equation~(4.9); in Lean's units the same quantity is half the sum, $\tfrac12-\tfrac14\sqrt{3-2/\sqrt3}=0.16040\ldots$, against the threshold $1/6$. These are not statements of \cite{OAI}.}
+\caption{One-layer suprema as $n\to\infty$. All four suprema are exact and are proved analytically in Proposition~\ref{prop:onelayer} from the closed form for $g_1$ displayed above. The second column gives the combination of per-flag gains $g_1$ whose supremum is tabulated. On the three Lean fibres it is a sum, equal to the average of the corresponding unit gains $u=2g_1$. On the cover $X$ it is a quarter of a sum in the units of Equation~(4.9); in Lean's units the same quantity is half the sum, $\tfrac12-\tfrac14\sqrt{3-2/\sqrt3}=0.16039\ldots$, against the threshold $1/6$. These are not statements of \cite{OAI}.}
 \label{tab:onelayer}
 \end{table}
 
@@ -363,7 +363,7 @@ and the supremum is approached as $T\to1^+$ but never attained;
 and the supremum is attained;
 \item on the cover $X$,
 \[
-\sup_{T>1}\,\frac14\Bigl(g_1(S_{\mathrm{short}};T)+g_1(S_{\mathrm{long}};T)\Bigr)=\frac14-\frac18\sqrt{3-\frac{2}{\sqrt3}}=0.08020\ldots<\frac1{12}.
+\sup_{T>1}\,\frac14\Bigl(g_1(S_{\mathrm{short}};T)+g_1(S_{\mathrm{long}};T)\Bigr)=\frac14-\frac18\sqrt{3-\frac{2}{\sqrt3}}=0.08019\ldots<\frac1{12}.
 \]
 \end{enumerate}
 \end{proposition}
@@ -452,13 +452,13 @@ where $\tfrac32\sqrt2>2$ because $\tfrac94\cdot 2=\tfrac92>4$, and $2>12^{1/4}$ 
 \label{rem:commonT}
 In Proposition~\ref{prop:onelayer} both flags of a cover are evaluated at the same interval parameter $T$. The sources use one order profile per cover. In \cite[Section~4.1]{OAI} the number of layers is given by a single profile, $a_D=2\,\mathbf 1_{[1,2)}+\mathbf 1_{[2,5)}$ on $D$ and $a_X=2\,\mathbf 1_{[1,4)}$ on $X$, and the local gain of Equation~(4.9) integrates $I_{a(z)}(wz)$ against this profile for the flag under consideration; the flag enters through its height $S$ and its weight $w$, and \cite[Section~4.1]{OAI} allows the weight to depend on the place and the mark. The underlying inequality \cite[Theorem~2.1]{OAI31} is likewise stated for data containing a single order profile $a$, a nonnegative integer-valued step function of the frequency. In Lean, \code{Admissible} in \code{Cyclic/BridgeStability.lean} carries one parameter $q$ and requires \code{Credible} at every place for that same $q$, and \code{Fiber.unitGain} evaluates both flags at the same \code{F.q}. These facts concern the profile of the construction as a whole. None of the cited sources states a one-layer optimization with a separate interval for each flag, and none states that such a choice is excluded.
 
-The distinction matters quantitatively. For a single flag of height $S>0$, the bound $g_1(S;T)\le m$ for $T>e^{2S}$ is equivalent, as in the proof of Proposition~\ref{prop:onelayer}(i), to the nonnegativity of a quadratic whose discriminant vanishes at $m=\tfrac12\bigl(1-\sqrt{1-e^{-2S}}\bigr)$, and the resulting maximizer $t=\alpha/(2m)$ is active, since $\alpha^2>2m$ is equivalent to $\sqrt{1-\alpha^2}>(1-\alpha^2)$, which holds because $0<1-\alpha^2<1$. Hence $\sup_{T>1}g_1(S;T)=\tfrac12\bigl(1-\sqrt{1-e^{-2S}}\bigr)$. If the two flags could be given independent parameters, the relevant quantity on \code{Fiber.six} would therefore be
+The distinction matters quantitatively. For a single flag of height $S>0$, the bound $g_1(S;T)\le m$ for $T>e^{2S}$ is equivalent, as in the proof of Proposition~\ref{prop:onelayer}(i), to the nonnegativity of a quadratic whose discriminant vanishes at $m=\tfrac12\bigl(1-\sqrt{1-e^{-2S}}\bigr)$, and, writing $\alpha=e^{-S}\in(0,1)$, the resulting maximizer $t=\alpha/(2m)$ is active, since $\alpha^2>2m$ is equivalent to $\sqrt{1-\alpha^2}>(1-\alpha^2)$, which holds because $0<1-\alpha^2<1$. Hence $\sup_{T>1}g_1(S;T)=\tfrac12\bigl(1-\sqrt{1-e^{-2S}}\bigr)$. If the two flags could be given independent parameters, the relevant quantity on \code{Fiber.six} would therefore be
 \[
 \sup_{T_1,T_2>1}\Bigl(g_1(S_{\mathrm{short}};T_1)+g_1(S_{\mathrm{long}};T_2)\Bigr)
 =\frac{1-\sqrt{1-\sqrt3/2}}{2}+\frac{1-\sqrt{1-\sqrt3/6}}{2}
-=0.39529\ldots>\frac13,
+=0.3952869\ldots>\frac13,
 \]
-since $e^{-2S_{\mathrm{short}}}=\sqrt3/2$ and $e^{-2S_{\mathrm{long}}}=\sqrt3/6$. This exceeds both the common-interval supremum $0.32079\ldots$ and the threshold $1/3$. The obstruction established here applies to the common-interval one-layer model. Whether independently chosen interval parameters can be accommodated within the underlying spectral construction is a separate question.
+since $e^{-2S_{\mathrm{short}}}=\sqrt3/2$ and $e^{-2S_{\mathrm{long}}}=\sqrt3/6$. This exceeds both the common-interval supremum $0.32079\ldots$ and the threshold $1/3$, by about $18.59\%$. On the cover $X$ the corresponding independent quantity is one quarter of this supremum, $0.09882\ldots>\tfrac1{12}$. The obstruction established here applies to the common-interval one-layer model. Whether independently chosen interval parameters can be accommodated within the underlying spectral construction is a separate question.
 \end{remark}
 
 \section{Open simplification problems}
@@ -485,10 +485,12 @@ If Problem~\ref{prob:C} is solved, then Lemma~\ref{lem:parity} gives $2^{p-1}<z\
 
 We do not know of progress on any of Problems~\ref{prob:A}--\ref{prob:C}.
 
-\begin{remark}[Relaxing the common-interval restriction]
-\label{rem:relax}
-A further question arises from Section~\ref{sec:obstructions}: can the common-interval restriction of Proposition~\ref{prop:onelayer} be relaxed within the underlying spectral construction, so that the short and long flags are assigned independent interval parameters? Remark~\ref{rem:commonT} shows that on \code{Fiber.six} the independent one-layer supremum is $0.39529\ldots>1/3$, so an affirmative answer would remove the one-layer obstruction recorded there for that cover. The cited sources use one order profile per cover, but we have not determined whether a construction with separate profiles for the two flags is compatible with them.
-\end{remark}
+\begin{problem}[Independent interval parameters]
+\label{prob:D}
+Determine whether the spectral height inequality admits a one-layer specialization with independently chosen interval parameters for the short and long flags of the degree-six cover, while retaining the applicable global height estimate and normalization.
+\end{problem}
+
+Remark~\ref{rem:commonT} shows that on \code{Fiber.six} the independent one-layer supremum is $0.3952869\ldots>1/3$, about $18.59\%$ above the threshold, whereas the common-interval supremum is $0.32079\ldots<1/3$. This quantitative gap motivates Problem~\ref{prob:D}. A positive answer would remove this specific numerical obstruction; further work would still be needed to obtain an effective height bound. The cited sources use one order profile per cover, but we have not determined whether a construction with separate profiles for the two flags is compatible with them.
 
 \appendix
 \section{Historical observations}

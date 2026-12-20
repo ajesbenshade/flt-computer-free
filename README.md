@@ -22,14 +22,20 @@ Theorem.
   improves to \(z^n<2^{36}\).
 - **Section 4 (comparison with Lean 4).** Compares the preprint's route to FLT with the route in
   the Lean formalization, reports a textual import-dependency audit, and tabulates the effect of
-  specializing the degree-4 cover \`Fiber.four\` to higher exponents.
+  specializing the degree-4 cover \`Fiber.four\` to higher exponents. With the parity
+  bound, the \(M=7\) specialization (\(z^7<2^{39.78}\)) would conditionally exclude every
+  prime exponent \(p\ge 7\), since the ceiling \(\beta_M\) decreases with \(M\).
 - **Section 5 (one-layer limitations).** Proves analytically the exact one-layer suprema on
   \`Fiber.three\`, \`Fiber.four\`, \`Fiber.six\` / cover \(D\), and cover \(X\), none of which
-  clears its threshold.
-- **Section 6 and Appendix A.** Open simplification problems and historical observations.
+  clears its threshold. These suprema use a common interval parameter \(T\) for both
+  flags; Remark 5.2 notes that the sources use one order profile per cover, and shows
+  that independently chosen interval parameters would give \(0.3952869\ldots>1/3\) on
+  \`Fiber.six\` (about \(18.59\%\) above the threshold).
+- **Section 6 and Appendix A.** Four open simplification problems, including Problem 6.4
+  on independent interval parameters, and historical observations.
 
-The note does **not** prove FLT independently of OpenAI's preprint: every bound on \(z^n\) is
-imported from Theorem 1.2 of the preprint or from the Lean development.
+The note does **not** prove FLT independently of OpenAI's preprint: every upper height bound
+used in it depends on the results of the preprint or their counterparts in the Lean development.
 
 ## Sources and commits
 
@@ -72,8 +78,19 @@ The script checks:
   \(\lfloor 2^{74/5}\rfloor=28{,}526\).
 - **Proposition 5.1 and Table 4:** the exact closed-form suprema, discriminants, flag activation
   thresholds \(T>2/\sqrt3\) and \(T>2\sqrt3\), the maximizers \(T_*=1+2/\sqrt3\)
-  (\`Fiber.three\`) and \(T_6>2\sqrt3\) (\`Fiber.six\`), and dense-grid sanity checks for all four
-  covers.
+  (\`Fiber.three\`) and \(T_6>2\sqrt3\) (\`Fiber.six\`), the shortened activity chain in (iii),
+  \(t_6=(\alpha+\beta)/(2m_6)>\tfrac32\sqrt2>2>12^{1/4}=1/\beta\), and dense-grid sanity checks
+  for all four covers.
+- **Section 4 discussion after Table 3:** the specialized unit gains and \(j_M\) are strictly
+  increasing and \(\beta_M\) is strictly decreasing in \(M\); \(\beta_7<39.78<42=7\cdot6\le p(p-1)\)
+  for every prime \(p\ge 7\), the numerical content of the conditional exclusion of all primes
+  \(p\ge 7\).
+- **Remark 5.2 and Problem 6.4:** the single-flag suprema
+  \(\tfrac12\bigl(1-\sqrt{1-e^{-2S}}\bigr)\), the independent-parameter suprema
+  \(0.3952869\ldots>1/3\) on \`Fiber.six\` and \(0.09882\ldots>1/12\) on the cover \(X\), and the
+  margin of about \(18.59\%\) above \(1/3\).
+- **Decimal audit:** every decimal printed with \(\ldots\) in \`paper/flt-simplification.tex\` is a
+  truncation of the exact value, not a rounding.
 
 It exits with status 0 and prints \`ALL CHECKS PASSED.\` when every check succeeds.
 
