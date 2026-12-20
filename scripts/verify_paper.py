@@ -1,0 +1,347 @@
+#!/usr/bin/env python3
+"""
+Standalone verification script for:
+  "A Computer-Free Deduction of Fermat's Last Theorem from a Height Bound for
+   Full Integers" (Aaron Esbenshade, December 20, 2026)
+
+Reproduces and asserts every numerical and algebraic claim in:
+  - Theorem 2.5 (mod-25 fifth-power residues, sumset, 5^10 > 2^23 => 5^20/16 > 2^42)
+  - Proposition 3.1 & Remark 3.2 (cover-X refined bound 2^36, general C_X bound 2^41,
+    147^5 < 2^36 < 148^5)
+  - Proposition 4.1 & Table 3 (Fiber.four specialization for M = 4, 5, 7, 11, 37, inf)
+  - Proposition 5.1 & Table 4 (exact analytical one-layer suprema, discriminants,
+    maximizers, flag activation thresholds, and dense-grid sanity checks)
+
+Uses only the Python 3 standard library.
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+
+FAILURES = 0
+
+
+def check(label: str, condition: bool, detail: str = "") -> None:
+    global FAILURES
+    status = "OK  " if condition else "FAIL"
+    if not condition:
+        FAILURES += 1
+    suffix = f"  [{detail}]" if detail else ""
+    print(f"  {status}  {label}{suffix}")
+
+
+def verify_theorem_2_5() -> None:
+    print("1. Theorem 2.5 (exponent p = 5: mod-25 sumset and 5^10 > 2^23)")
+    residues = sorted({pow(a, 5, 25) for a in range(25)})
+    check(
+        "Fifth-power residues mod 25 are {0, +-1, +-7}",
+        residues == [0, 1, 7, 18, 24],
+        f"residues={residues}",
+    )
+    check(
+        "Shift invariance (a + 5k)^5 == a^5 (mod 25)",
+        all(pow(a + 5 * k, 5, 25) == pow(a, 5, 25) for a in range(25) for k in range(5)),
+    )
+
+    nz = {1, 24, 7, 18}
+    sumset = sorted({(a + b) % 25 for a in nz for b in nz})
+    expected_sumset = sorted({0, 2, 23, 6, 19, 8, 17, 14, 11})
+    check(
+        "Sumset {+-1, +-7} + {+-1, +-7} == {0, +-2, +-6, +-8, +-14} (mod 25)",
+        sumset == expected_sumset,
+        f"sumset={sumset}",
+    )
+    check("(-1 + 7) mod 25 = 6 is in sumset", (-1 + 7) % 25 == 6 and 6 in sumset)
+    overlap = sorted(set(sumset) & nz)
+    check("Sumset is disjoint from {+-1, +-7} (mod 25)", len(overlap) == 0, f"overlap={overlap}")
+
+    check("7 * (7 - 1) == 42 (sharp parity cutoff for p >= 7)", 7 * 6 == 42)
+    check("5^10 == 9,765,625", 5**10 == 9_765_625, f"5^10={5**10:,}")
+    check("2^23 == 8,388,608", 2**23 == 8_388_608, f"2^23={2**23:,}")
+    check("5^10 > 2^23", 5**10 > 2**23)
+    check("5^20 > 2^46 and 625^5 == 5^20", 5**20 > 2**46 and 625**5 == 5**20)
+    check(
+        "5^20 / 16 > 2^42",
+        5**20 > 16 * 2**42 and 2**46 == 16 * 2**42,
+        f"5^20/16={5**20 / 16:,.4f}, 2^42={2**42:,}",
+    )
+
+
+def verify_section_3() -> None:
+    print("\n2. Proposition 3.1 & Remark 3.2 (cover-X refined bound z^n < 2^36)")
+    G4 = 0.10729
+    delta = G4 - 1.0 / 12.0
+    check(
+        "Delta = G_4 - 1/12 = 0.023956666...",
+        abs(delta - 0.023956666666666668) < 1e-12,
+        f"Delta={delta:.12f}",
+    )
+
+    r_bound = 0.5 * math.log(2.087)
+    check(
+        "(1/2) log(2.087) = 0.36786... < 0.368",
+        abs(r_bound - 0.3678638140) < 1e-9 and r_bound < 0.368,
+        f"(1/2)log(2.087)={r_bound:.10f}",
+    )
+
+    f_X = -0.31891
+    c_X_exact = (1.0 / 4.0 + 5.0 / 36.0) * math.log(3.0) + f_X + (1.0 / 6.0) * math.log(2.0)
+    check(
+        "(1/4 + 5/36) log 3 + f_X + (1/6) log 2 = 0.22385... < 0.224",
+        abs(c_X_exact - 0.22385346) < 1e-6 and c_X_exact < 0.224,
+        f"C_X_exact={c_X_exact:.10f}",
+    )
+
+    H_36 = (0.368 + 0.224) / delta
+    log2_36 = H_36 / math.log(2.0)
+    check(
+        "H < (0.368 + 0.224) / Delta = 24.7112... < 35.651 log 2 < 36 log 2",
+        abs(H_36 - 24.711284) < 1e-4 and abs(log2_36 - 35.650846) < 1e-4 and log2_36 < 35.651 < 36.0,
+        f"H={H_36:.6f}, H/log2={log2_36:.6f}",
+    )
+
+    H_41 = (0.368 + 0.31050) / delta
+    log2_41 = H_41 / math.log(2.0)
+    check(
+        "General C_X = 0.31050 gives H = 28.3219... < 40.860 log 2 < 41 log 2",
+        abs(H_41 - 28.321970) < 1e-4 and abs(log2_41 - 40.8600) < 1e-3 and log2_41 < 40.860 < 41.0,
+        f"H={H_41:.6f}, H/log2={log2_41:.6f}",
+    )
+
+    check("2^36 == 68,719,476,736", 2**36 == 68_719_476_736)
+    check("147^5 == 68,641,485,507 < 2^36", 147**5 == 68_641_485_507 and 147**5 < 2**36)
+    check("148^5 == 71,008,211,968 > 2^36", 148**5 == 71_008_211_968 and 148**5 > 2**36)
+
+
+def verify_table_3() -> None:
+    print("\n3. Proposition 4.1 & Table 3 (Fiber.four specialization)")
+    q = 21.0 / 8.0
+    expense = 2.020
+    cap = 5.0 / 6.0
+
+    def unit_gain(M: float | None, s_true: bool) -> float:
+        d = 1.0 if M is None else (M - 1.0) / M
+        sigma = 0.0 if s_true else 0.5 * math.log(2.0)
+        return 2.0 * (math.exp(-sigma / 2.0) * math.sqrt(q) * math.sqrt(d * (2.0 - d)) - 1.0) / (q - 1.0)
+
+    # Expected Table 3 rows: (M, u_true, u_false, j_M, j_M-0.5, beta_up, exp_p, floor_base)
+    expected = [
+        (4, 0.699985, 0.392795, 0.546390, 0.046390, 73.60, 5, 26_987),
+        (5, 0.723016, 0.412162, 0.567589, 0.067589, 50.52, 5, 1_100),
+        (7, 0.742852, 0.428842, 0.585847, 0.085847, 39.78, 7, 51),
+        (11, 0.755048, 0.439097, 0.597072, 0.097072, 35.18, 11, 9),
+        (37, 0.762576, 0.445428, 0.604002, 0.104002, 32.83, 37, 1),
+        (None, 0.763305, 0.446040, 0.604673, 0.104673, 32.62, None, None),
+    ]
+
+    for M, exp_ut, exp_uf, exp_j, exp_jm, exp_beta, exp_p, exp_base in expected:
+        label = "inf" if M is None else str(M)
+        d = 1.0 if M is None else (M - 1.0) / M
+        ut = unit_gain(M, True)
+        uf = unit_gain(M, False)
+        j_avg = 0.5 * (ut + uf)
+        j_cap = cap * d
+        j_M = min(j_cap, j_avg)
+        beta_exact = (0.5 + expense / math.log(2.0)) / (j_M - 0.5)
+        beta_up = math.ceil(beta_exact * 100.0) / 100.0
+
+        row_ok = (
+            round(ut, 6) == exp_ut
+            and round(uf, 6) == exp_uf
+            and round(j_M, 6) == exp_j
+            and round(j_M - 0.5, 6) == exp_jm
+            and abs(beta_up - exp_beta) < 1e-12
+        )
+        detail = f"ut={ut:.6f}, uf={uf:.6f}, j={j_M:.6f}, beta={beta_exact:.5f} -> {beta_up:.2f}"
+        if exp_p is not None and exp_base is not None:
+            base = math.floor(2.0 ** (beta_up / exp_p))
+            row_ok = row_ok and (base == exp_base)
+            detail += f", floor(2^({beta_up:.2f}/{exp_p}))={base}"
+        check(f"Table 3 row M = {label}", row_ok, detail)
+
+    # Lean's rounded bound T < 2^74 gives floor(2^(74/5)) = 28,526
+    lean_base = math.floor(2.0 ** (74.0 / 5.0))
+    check("Lean rounded bound floor(2^(74/5)) == 28,526", lean_base == 28_526, f"value={lean_base}")
+
+
+def verify_section_5() -> None:
+    print("\n4. Proposition 5.1 & Table 4 (exact analytical one-layer suprema)")
+
+    def g1(S: float, T: float) -> float:
+        s_eff = max(S, -0.5 * math.log(T))
+        if T <= math.exp(2.0 * s_eff):
+            return 0.0
+        return (math.exp(-s_eff) * math.sqrt(T) - 1.0) / (T - 1.0)
+
+    S_short = 0.25 * math.log(4.0 / 3.0)
+    S_long = 0.25 * math.log(12.0)
+    S_half = 0.5 * math.log(2.0)
+
+    alpha = (3.0 / 4.0) ** 0.25
+    beta = 12.0 ** (-0.25)
+
+    check("alpha = exp(-S_short)", abs(alpha - math.exp(-S_short)) < 1e-15)
+    check("beta = exp(-S_long)", abs(beta - math.exp(-S_long)) < 1e-15)
+    check(
+        "Short flag activation threshold exp(2 S_short) = 2/sqrt(3)",
+        abs(math.exp(2.0 * S_short) - 2.0 / math.sqrt(3.0)) < 1e-14
+        and abs(1.0 / (alpha * alpha) - 2.0 / math.sqrt(3.0)) < 1e-14,
+    )
+    check(
+        "Long flag activation threshold exp(2 S_long) = 2 sqrt(3)",
+        abs(math.exp(2.0 * S_long) - 2.0 * math.sqrt(3.0)) < 1e-14
+        and abs(1.0 / (beta * beta) - 2.0 * math.sqrt(3.0)) < 1e-14,
+    )
+    check(
+        "S_eff = S for all T > 1 and nonnegative flag heights",
+        all(
+            max(S, -0.5 * math.log(T)) == S
+            for T in (1.0001, 1.2, 2.0, 3.5, 10.0)
+            for S in (0.0, S_half, S_short, S_long)
+        ),
+    )
+
+    def sup_grid(fn, lo: float = 1.0 + 1e-12, hi: float = 1e5, steps: int = 500_000) -> tuple[float, float]:
+        best_v = -1.0
+        best_T = lo
+        log_lo = math.log(lo)
+        log_span = math.log(hi / lo)
+        for i in range(steps + 1):
+            T = math.exp(log_lo + log_span * (i / steps))
+            v = fn(T)
+            if v > best_v:
+                best_v = v
+                best_T = T
+        return best_v, best_T
+
+    # (i) Fiber.three
+    m = (3.0 - math.sqrt(3.0)) / 4.0
+    T_star = 1.0 + 2.0 / math.sqrt(3.0)
+    t_star = alpha / (2.0 * m)
+    check(
+        "(i) Fiber.three: 4 m (1 - m) = alpha^2 = sqrt(3)/2",
+        abs(4.0 * m * (1.0 - m) - alpha * alpha) < 1e-15,
+    )
+    check(
+        "(i) Fiber.three: maximizer t_*^2 = 1 + 2/sqrt(3) > 2/sqrt(3)",
+        abs(t_star * t_star - T_star) < 1e-13 and T_star > 2.0 / math.sqrt(3.0),
+        f"T_*={T_star:.10f}",
+    )
+    check(
+        "(i) Fiber.three: 2 g_1(S_short; T_*) = (3 - sqrt(3))/2 = 0.63397... < 2/3",
+        abs(2.0 * g1(S_short, T_star) - 2.0 * m) < 1e-13 and 2.0 * m < 2.0 / 3.0 and 25 < 27,
+        f"sup={2.0 * m:.10f}",
+    )
+    g_three, _ = sup_grid(lambda T: 2.0 * g1(S_short, T))
+    check(
+        "(i) Fiber.three: dense-grid supremum agrees with (3 - sqrt(3))/2",
+        abs(g_three - 2.0 * m) < 1e-8,
+        f"grid={g_three:.10f}",
+    )
+
+    # (ii) Fiber.four
+    disc_4 = (2.0 + math.sqrt(2.0)) ** 2 - 12.0
+    check(
+        "(ii) Fiber.four: discriminant (2 + sqrt(2))^2 - 12 = 4 sqrt(2) - 6 < 0 (32 < 36)",
+        abs(disc_4 - (4.0 * math.sqrt(2.0) - 6.0)) < 1e-14 and disc_4 < 0.0 and 32 < 36,
+        f"disc={disc_4:.10f}",
+    )
+    g_four_hi, T_four_hi = sup_grid(lambda T: g1(0.0, T) + g1(S_half, T), lo=2.0 + 1e-9, hi=1e4)
+    check(
+        "(ii) Fiber.four: local max for T > 2 is 0.47899... near T ~ 3.18 (< 1/2)",
+        abs(g_four_hi - 0.47899) < 1e-4 and abs(T_four_hi - 3.18) < 0.02 and g_four_hi < 0.5,
+        f"local_max={g_four_hi:.8f} at T={T_four_hi:.4f}",
+    )
+    g_four_all, _ = sup_grid(lambda T: g1(0.0, T) + g1(S_half, T))
+    check(
+        "(ii) Fiber.four: supremum 1/2 approached as T -> 1+ and never exceeded",
+        g_four_all <= 0.5 and abs(g_four_all - 0.5) < 1e-6,
+        f"grid_sup={g_four_all:.10f}",
+    )
+
+    # (iii) Fiber.six / cover D
+    s = alpha + beta
+    check(
+        "(iii) Fiber.six: (alpha + beta)^2 = 1 + 2/sqrt(3)",
+        abs(s * s - (1.0 + 2.0 / math.sqrt(3.0))) < 1e-14,
+        f"(a+b)^2={s*s:.12f}",
+    )
+    disc_6 = 9.0 * s * s - 20.0
+    check(
+        "(iii) Fiber.six: discriminant 9(alpha+beta)^2 - 20 = 6 sqrt(3) - 11 < 0 (108 < 121)",
+        abs(disc_6 - (6.0 * math.sqrt(3.0) - 11.0)) < 1e-13 and disc_6 < 0.0 and 108 < 121,
+        f"disc={disc_6:.10f}",
+    )
+    sigma = math.sqrt(3.0 - 2.0 / math.sqrt(3.0))
+    m6 = 1.0 - 0.5 * sigma
+    t6 = s / (2.0 * m6)
+    T6 = t6 * t6
+    check(
+        "(iii) Fiber.six: m_6 solves 4 m^2 - 8 m + (1 + 2/sqrt(3)) = 0",
+        abs(4.0 * m6 * m6 - 8.0 * m6 + (1.0 + 2.0 / math.sqrt(3.0))) < 1e-14,
+    )
+    lhs_active = 16.0 * sigma * sigma - (20.0 / 3.0 - 5.0 / (2.0 * math.sqrt(3.0))) ** 2
+    rhs_active = 53.0 / 36.0 + 4.0 / (3.0 * math.sqrt(3.0))
+    check(
+        "(iii) Fiber.six: exact activation identity 16 sigma^2 - (20/3 - 5/(2 sqrt(3)))^2 = 53/36 + 4/(3 sqrt(3)) > 0",
+        abs(lhs_active - rhs_active) < 1e-13 and rhs_active > 0.0,
+        f"value={rhs_active:.10f}",
+    )
+    check(
+        "(iii) Fiber.six: T_6 > 2 sqrt(3) (both flags strictly active at maximizer)",
+        T6 > 2.0 * math.sqrt(3.0) and g1(S_short, T6) > 0.0 and g1(S_long, T6) > 0.0,
+        f"T_6={T6:.10f}, 2sqrt(3)={2.0*math.sqrt(3.0):.10f}",
+    )
+    check(
+        "(iii) Fiber.six: G_6(T_6) = m_6 = 0.32079... < 1/3 (324 < 363) and (3-sqrt(3))/4 < m_6 (49 > 48)",
+        abs(g1(S_short, T6) + g1(S_long, T6) - m6) < 1e-13
+        and m < m6 < 1.0 / 3.0
+        and 324 < 363
+        and 49 > 48,
+        f"m_6={m6:.10f}",
+    )
+    g_six, _ = sup_grid(lambda T: g1(S_short, T) + g1(S_long, T))
+    check(
+        "(iii) Fiber.six: dense-grid supremum agrees with m_6",
+        abs(g_six - m6) < 1e-8,
+        f"grid={g_six:.10f}",
+    )
+
+    # (iv) Cover X
+    mX = 0.25 - 0.125 * sigma
+    mX_lean = 0.5 - 0.25 * sigma
+    check(
+        "(iv) Cover X: m_X = m_6 / 4 = 0.08020... < 1/12",
+        abs(mX - m6 / 4.0) < 1e-15 and mX < 1.0 / 12.0,
+        f"m_X={mX:.10f}",
+    )
+    check(
+        "(iv) Cover X (Lean units): m_6 / 2 = 0.16040... < 1/6",
+        abs(mX_lean - m6 / 2.0) < 1e-15 and mX_lean < 1.0 / 6.0,
+        f"m_X_lean={mX_lean:.10f}",
+    )
+    g_X, _ = sup_grid(lambda T: 0.25 * (g1(S_short, T) + g1(S_long, T)))
+    check(
+        "(iv) Cover X: dense-grid supremum agrees with m_X",
+        abs(g_X - mX) < 1e-8,
+        f"grid={g_X:.10f}",
+    )
+
+
+def main() -> int:
+    verify_theorem_2_5()
+    verify_section_3()
+    verify_table_3()
+    verify_section_5()
+    print()
+    if FAILURES == 0:
+        print("ALL CHECKS PASSED.")
+        return 0
+    print(f"{FAILURES} CHECK(S) FAILED.")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

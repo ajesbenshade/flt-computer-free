@@ -1,0 +1,126 @@
+# A Computer-Free Deduction of Fermat's Last Theorem from a Height Bound for Full Integers
+
+**Aaron Esbenshade**, December 20, 2026. An expository and simplification note.
+
+- Paper (PDF): [\`paper/flt-simplification.pdf\`](paper/flt-simplification.pdf)
+- LaTeX source: [\`paper/flt-simplification.tex\`](paper/flt-simplification.tex)
+
+## What the paper does
+
+Assuming the height bound of Theorem 1.2 in OpenAI's preprint *Beal's conjecture and primes of
+order three* (December 14, 2026), the note gives a computer-free deduction of Fermat's Last
+Theorem.
+
+- **Section 2 (computer-free endgame).** For a primitive solution of \(x^n+y^n=z^n\) with
+  \(n\ge 4\), Theorem 1.2 specializes to \(z^n<2^{42}\). An elementary parity argument gives
+  \(z>2^{p-1}\) for odd prime exponents \(p\), so \(2^{p(p-1)}<z^p<2^{42}\) and hence
+  \(p(p-1)<42\), which excludes every \(p\ge 7\) (note \(7\cdot 6=42\)). The remaining exponent
+  \(p=5\) is excluded by the fifth-power residues modulo 25, an elementary valuation lemma, and
+  convexity, using \(5^{10}>2^{23}\). With the classical descents for exponents 3 and 4, this
+  completes the deduction without finite enumeration.
+- **Section 3 (refined bound).** Using only the preprint's degree-12 cover \(X\), the bound
+  improves to \(z^n<2^{36}\).
+- **Section 4 (comparison with Lean 4).** Compares the preprint's route to FLT with the route in
+  the Lean formalization, reports a textual import-dependency audit, and tabulates the effect of
+  specializing the degree-4 cover \`Fiber.four\` to higher exponents.
+- **Section 5 (one-layer limitations).** Proves analytically the exact one-layer suprema on
+  \`Fiber.three\`, \`Fiber.four\`, \`Fiber.six\` / cover \(D\), and cover \(X\), none of which
+  clears its threshold.
+- **Section 6 and Appendix A.** Open simplification problems and historical observations.
+
+The note does **not** prove FLT independently of OpenAI's preprint: every bound on \(z^n\) is
+imported from Theorem 1.2 of the preprint or from the Lean development.
+
+## Sources and commits
+
+| Source | Commit / version |
+|---|---|
+| Lean formalization, [\`openai/math\`](https://github.com/openai/math) | \`25d68c071b4859f800ddbe07a3d51f37830104d2\` (December 19, 2026) |
+| Andrew Sutherland, [verification status page](https://math.mit.edu/~drew/beal/) | checks run at \`d8a83e95f278\` (page last updated December 15, 2026) |
+
+The dependency counts in Section 4 refer only to commit \`25d68c0\`, which is not the commit
+checked on Sutherland's page.
+
+## Repository layout
+
+\`\`\`
+paper/flt-simplification.tex     LaTeX source
+paper/flt-simplification.pdf     compiled paper
+scripts/verify_paper.py          checks every numerical and algebraic claim in the paper
+scripts/audit_lean_deps.py       reproduces the Section 4 Lean dependency counts
+LICENSE                          MIT
+\`\`\`
+
+## Verify the numerical and algebraic claims
+
+Requires Python 3 only (standard library).
+
+\`\`\`bash
+python3 scripts/verify_paper.py
+\`\`\`
+
+The script checks:
+
+- **Theorem 2.5:** fifth-power residues modulo 25 are \(\{0,\pm1,\pm7\}\); the sumset
+  \(\{\pm1,\pm7\}+\{\pm1,\pm7\}=\{0,\pm2,\pm6,\pm8,\pm14\}\) is disjoint from
+  \(\{\pm1,\pm7\}\); and \(5^{10}>2^{23}\), hence \(5^{20}/16>2^{42}\).
+- **Proposition 3.1 and Remark 3.2:** \(\Delta\), \(\tfrac12\log 2.087\), the refined bound
+  \(2^{36}\) (\(35.6508\ldots\)), the general-constant bound \(2^{41}\) (\(40.8600\ldots\)), and
+  \(147^5<2^{36}<148^5\).
+- **Table 3:** \`unitGain(M, true/false)\`, \(j_M\), \(\beta_M\), the upward-rounded \(\beta_M\),
+  and \(\lfloor 2^{\beta_M/p}\rfloor\) for \(M=4,5,7,11,37,\infty\), plus Lean's rounded
+  \(\lfloor 2^{74/5}\rfloor=28{,}526\).
+- **Proposition 5.1 and Table 4:** the exact closed-form suprema, discriminants, flag activation
+  thresholds \(T>2/\sqrt3\) and \(T>2\sqrt3\), the maximizers \(T_*=1+2/\sqrt3\)
+  (\`Fiber.three\`) and \(T_6>2\sqrt3\) (\`Fiber.six\`), and dense-grid sanity checks for all four
+  covers.
+
+It exits with status 0 and prints \`ALL CHECKS PASSED.\` when every check succeeds.
+
+## Reproduce the Lean dependency audit
+
+Requires Python 3 and git (standard library only).
+
+\`\`\`bash
+git clone --filter=blob:none https://github.com/openai/math.git
+cd math && git checkout 25d68c071b4859f800ddbe07a3d51f37830104d2 && cd ..
+python3 scripts/audit_lean_deps.py --repo-path math
+\`\`\`
+
+The audit is textual: it follows \`import\` statements and never compiles Lean. A blobless clone
+is enough, because modules outside \`OAI/NumberTheory/Beal/\` are read from git and fetched on
+demand. A sparse checkout that contains only \`OAI/NumberTheory/Beal/\` also works, as long as it
+sits inside the git repository. If the external modules cannot be read, the script stops with an
+error instead of reporting partial counts.
+
+Expected results (Section 4, dependency-audit table):
+
+| Subgraph | Files | Lines | % of lines | \`decide +kernel\` files |
+|---|---:|---:|---:|---:|
+| All of \`OAI/NumberTheory/Beal/\` | 655 | 98,128 | 100.0 | 13 |
+| Closure of \`SpectralBound.Inequality\` | 504 | 72,310 | 73.7 | 0 |
+| + \`Cyclic.Bridge\`, \`Cyclic.LocalEstimate\`, \`Cyclic.Rational\` | 539 | 76,992 | 78.5 | 0 |
+| Pruned FLT-specific import subgraph | 553 | 78,466 | 80.0 | 2 |
+
+The script also prints the pruned import lists for \`Main.lean\`, \`Pair.lean\` and
+\`SmallSignatures.lean\`, confirms that the pruned subgraph contains the two
+\`decide +kernel\` files \`Pair/Verify.lean\` and \`Pair/WheelProof.lean\` and no
+\`native_decide\`, and checks the external dependencies: 43 modules from other parts of \`OAI\`
+are imported directly by \`Beal/\`, and transitively they depend on 271 modules outside
+\`Beal/\` (78,278 lines). It exits with status 0 and prints \`ALL COUNTS MATCH THE PAPER.\`
+when every count matches.
+
+## Rebuild the PDF
+
+Requires a TeX distribution with \`pdflatex\` (packages: geometry, amsmath, amssymb, amsthm,
+mathtools, booktabs, array, microtype, enumitem, hyperref).
+
+\`\`\`bash
+cd paper
+pdflatex flt-simplification.tex
+pdflatex flt-simplification.tex   # second pass for the table of contents and references
+\`\`\`
+
+## License
+
+MIT. See [LICENSE](LICENSE).
