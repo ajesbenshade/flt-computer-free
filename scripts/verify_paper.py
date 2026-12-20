@@ -329,12 +329,124 @@ def verify_section_5() -> None:
         f"grid={g_X:.10f}",
     )
 
+    # Shortened activity check in (iii): m_6 < 1/3 and (alpha+beta)^2 > 2 give
+    # t_6 = (alpha+beta)/(2 m_6) > (3/2) sqrt(2) > 2 > 12^(1/4) = 1/beta.
+    check(
+        "(iii) Fiber.six: shortened chain m_6 < 1/3 and (alpha+beta)^2 = 1 + 2/sqrt(3) > 2",
+        m6 < 1.0 / 3.0 and abs(s * s - (1.0 + 2.0 / math.sqrt(3.0))) < 1e-14 and s * s > 2.0,
+        f"m_6={m6:.10f}, (a+b)^2={s*s:.10f}",
+    )
+    chain = [t6, 1.5 * math.sqrt(2.0), 2.0, 12.0 ** 0.25, 1.0 / beta]
+    check(
+        "(iii) Fiber.six: t_6 > (3/2) sqrt(2) > 2 > 12^(1/4) = 1/beta (both flags active at t_6)",
+        chain[0] > chain[1] > chain[2] > chain[3] and abs(chain[3] - chain[4]) < 1e-14,
+        " > ".join(f"{v:.6f}" for v in chain),
+    )
+    check(
+        "(iii) Fiber.six: (3/2) sqrt(2) > 2 since (9/4)*2 = 9/2 > 4, and 2 > 12^(1/4) since 16 > 12",
+        (9.0 / 4.0) * 2.0 == 4.5 and 4.5 > 4.0 and 16 > 12,
+    )
+
+
+def single_flag_sup(S: float) -> float:
+    """sup_{T>1} g_1(S; T) = (1 - sqrt(1 - exp(-2S))) / 2 for S > 0."""
+    return 0.5 * (1.0 - math.sqrt(1.0 - math.exp(-2.0 * S)))
+
+
+def verify_independent_parameters() -> None:
+    print("\n5. Remark 5.2 (independent interval parameters T_1, T_2)")
+
+    def g1(S: float, T: float) -> float:
+        s_eff = max(S, -0.5 * math.log(T))
+        if T <= math.exp(2.0 * s_eff):
+            return 0.0
+        return (math.exp(-s_eff) * math.sqrt(T) - 1.0) / (T - 1.0)
+
+    def grid_max(S: float, steps: int = 2_000_000) -> tuple[float, float]:
+        best_v, best_T = -1.0, 1.0
+        lo, hi = 1.0 + 1e-12, 1e5
+        for i in range(steps + 1):
+            T = math.exp(math.log(lo) + math.log(hi / lo) * i / steps)
+            v = g1(S, T)
+            if v > best_v:
+                best_v, best_T = v, T
+        return best_v, best_T
+
+    S_short = 0.25 * math.log(4.0 / 3.0)
+    S_long = 0.25 * math.log(12.0)
+    S_half = 0.5 * math.log(2.0)
+    check(
+        "exp(-2 S_short) = sqrt(3)/2 and exp(-2 S_long) = sqrt(3)/6",
+        abs(math.exp(-2.0 * S_short) - math.sqrt(3.0) / 2.0) < 1e-14
+        and abs(math.exp(-2.0 * S_long) - math.sqrt(3.0) / 6.0) < 1e-14,
+    )
+    maxima = {}
+    for name, S in (("0", 0.0), ("(1/2) log 2", S_half), ("short", S_short), ("long", S_long)):
+        gv, Tv = grid_max(S)
+        closed = 0.5 if S == 0.0 else single_flag_sup(S)
+        maxima[name] = closed
+        check(
+            f"Single-flag supremum for S = {name}: grid agrees with (1 - sqrt(1 - exp(-2S)))/2",
+            abs(gv - closed) < 1e-8,
+            f"grid={gv:.10f} at T={Tv:.6f}, closed={closed:.10f}",
+        )
+        if S > 0.0:
+            a2 = math.exp(-2.0 * S)
+            mm = closed
+            t_max = math.sqrt(a2) / (2.0 * mm)
+            check(
+                f"Single-flag maximizer for S = {name} is active (alpha^2 > 2m iff sqrt(1-alpha^2) > 1-alpha^2)",
+                a2 > 2.0 * mm and math.sqrt(1.0 - a2) > 1.0 - a2 and t_max > 1.0 / math.sqrt(a2),
+                f"t_max={t_max:.6f}, 1/alpha={1.0/math.sqrt(a2):.6f}",
+            )
+
+    exact_short = 0.5 * (1.0 - math.sqrt(1.0 - math.sqrt(3.0) / 2.0))
+    exact_long = 0.5 * (1.0 - math.sqrt(1.0 - math.sqrt(3.0) / 6.0))
+    indep_six = exact_short + exact_long
+    # Independent supremum = sum of separate suprema, confirmed on a 2-D grid.
+    best2 = -1.0
+    n = 1500
+    Ts = [math.exp(math.log(1.0 + 1e-9) + math.log(1e4 / (1.0 + 1e-9)) * i / n) for i in range(n + 1)]
+    vs_short = [g1(S_short, T) for T in Ts]
+    vs_long = [g1(S_long, T) for T in Ts]
+    best2 = max(vs_short) + max(vs_long)
+    m6 = 1.0 - 0.5 * math.sqrt(3.0 - 2.0 / math.sqrt(3.0))
+    check(
+        "Fiber.six: sup_{T1,T2>1} [g_1(S_short;T1) + g_1(S_long;T2)] = 0.39529... > 1/3",
+        abs(indep_six - 0.39528691116) < 1e-9 and indep_six > 1.0 / 3.0 and abs(best2 - indep_six) < 1e-6,
+        f"exact={indep_six:.10f}, 2D grid={best2:.10f}, common-T sup={m6:.10f}",
+    )
+    check(
+        "Fiber.six: independent supremum exceeds the common-T supremum m_6",
+        indep_six > m6,
+        f"{indep_six:.10f} > {m6:.10f}",
+    )
+    indep_X = indep_six / 4.0
+    check(
+        "Cover X: quarter of the independent supremum = 0.09882... > 1/12",
+        abs(indep_X - 0.09882172779) < 1e-9 and indep_X > 1.0 / 12.0,
+        f"value={indep_X:.10f}",
+    )
+    indep_three = 2.0 * exact_short
+    check(
+        "Fiber.three: both flags are short, so independent and common-T suprema agree = (3 - sqrt(3))/2 < 2/3",
+        abs(indep_three - (3.0 - math.sqrt(3.0)) / 2.0) < 1e-14 and indep_three < 2.0 / 3.0,
+        f"value={indep_three:.10f}",
+    )
+    indep_four = 0.5 + single_flag_sup(S_half)
+    check(
+        "Fiber.four: independent supremum = 1/2 + (1 - 1/sqrt(2))/2 = 0.64645... > 1/2",
+        abs(indep_four - (1.0 - math.sqrt(2.0) / 4.0)) < 1e-14 and indep_four > 0.5,
+        f"value={indep_four:.10f}",
+    )
+
 
 def main() -> int:
     verify_theorem_2_5()
     verify_section_3()
     verify_table_3()
     verify_section_5()
+    verify_independent_parameters()
     print()
     if FAILURES == 0:
         print("ALL CHECKS PASSED.")

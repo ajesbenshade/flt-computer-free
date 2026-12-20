@@ -31,7 +31,7 @@
 \maketitle
 
 \begin{abstract}
-Assuming the height bound of Theorem~1.2 in OpenAI's \emph{Beal's conjecture and primes of order three}, we give a computer-free deduction of Fermat's Last Theorem. For a primitive solution of exponent $n\ge 4$, the height bound specializes to $z^n<2^{42}$. An elementary parity argument gives $z>2^{p-1}$ for odd prime exponents $p$, excluding every $p\ge 7$. The remaining exponent $p=5$ is excluded by reduction modulo $25$, elementary valuations, and convexity. Together with the classical descents for exponents $3$ and $4$, this completes the deduction without finite enumeration. We also derive a refined bound $z^n<2^{36}$ from the preprint's degree-$12$ cover alone, compare the preprint with its Lean~4 formalization, and prove analytical limitations of one-layer proximity estimates.
+Assuming the height bound of Theorem~1.2 in OpenAI's \emph{Beal's conjecture and primes of order three}, we give a computer-free deduction of Fermat's Last Theorem. For a primitive solution of exponent $n\ge 4$, the height bound specializes to $z^n<2^{42}$. An elementary parity argument gives $z>2^{p-1}$ for odd prime exponents $p$, excluding every $p\ge 7$. The remaining exponent $p=5$ is excluded by reduction modulo $25$, elementary valuations, and convexity. Together with the classical descents for exponents $3$ and $4$, this completes the deduction without finite enumeration. We also derive a refined bound $z^n<2^{36}$ from the preprint's degree-$12$ cover alone, compare the preprint with its Lean~4 formalization, and determine the exact one-layer gain suprema in a common-interval model for four covers. Three fall strictly below their required thresholds, while the fourth approaches its threshold without attaining it.
 \end{abstract}
 
 \tableofcontents
@@ -340,7 +340,7 @@ Cover $X$ & quarter of the sum of short and long flags & $\dfrac14-\dfrac18\sqrt
 \label{tab:onelayer}
 \end{table}
 
-On \code{Fiber.three}, on \code{Fiber.six} (cover $D$) and on the cover $X$, the one-layer supremum lies strictly below the threshold. On \code{Fiber.four} the situation is different: the supremum equals the threshold $1/2$ and is not attained. For $T>2$ the maximum is $0.47899\ldots$, near $T\approx 3.18$, but this is only a local maximum. All four statements are proved analytically in Proposition~\ref{prop:onelayer}. In all four cases, a one-layer estimate of this form does not clear the threshold that the two-layer estimates of \cite{OAI} and of Lean clear. We did not independently recompute the optimized two-layer limits, and we do not report them. None of these observations proves that no elementary argument exists; they indicate where, in this architecture, non-elementary input enters.
+On \code{Fiber.three}, on \code{Fiber.six} (cover $D$) and on the cover $X$, the one-layer supremum lies strictly below the threshold. On \code{Fiber.four} the situation is different: the supremum equals the threshold $1/2$ and is not attained, so the obstruction there is an unattained limiting value rather than a strictly positive shortfall. For $T>2$ the maximum is $0.47899\ldots$, near $T\approx 3.18$, but this is only a local maximum. All four statements are proved analytically in Proposition~\ref{prop:onelayer}. In all four cases, a one-layer estimate of this form does not clear the threshold that the two-layer estimates of \cite{OAI} and of Lean clear. We did not independently recompute the optimized two-layer limits, and we do not report them. None of these observations proves that no elementary argument exists; they indicate where, in this architecture, non-elementary input enters.
 
 \begin{proposition}[One-layer limits on the four covers]
 \label{prop:onelayer}
@@ -437,20 +437,29 @@ m_6(t^2-1)-\bigl((\alpha+\beta)t-2\bigr)=m_6\Bigl(t-\frac{\alpha+\beta}{2m_6}\Bi
 \]
 and $H_6(t)\le m_6$, with equality uniquely at $t_6=(\alpha+\beta)/(2m_6)$.
 
-It remains to check that the long flag is active at $t_6$, that is $t_6>1/\beta$. Write $\sigma=\sqrt{3-2/\sqrt3}$, so $2m_6=2-\sigma$ and $t_6=(\alpha+\beta)/(2-\sigma)$. Since $2-\sigma>0$, the inequality $t_6>1/\beta$ is equivalent to $\beta(\alpha+\beta)>2-\sigma$, and, squaring both sides, to $(2-\sigma)^2<\beta^2(\alpha+\beta)^2$. Here
-\[
-\beta^2(\alpha+\beta)^2=\frac{1+2/\sqrt3}{2\sqrt3}=\frac13+\frac{1}{2\sqrt3},\qquad (2-\sigma)^2=4-4\sigma+\sigma^2=7-\frac{2}{\sqrt3}-4\sigma.
-\]
-The desired inequality is therefore equivalent to $\tfrac{20}{3}-\tfrac{5}{2\sqrt3}<4\sigma$. The left side is positive, and
-\[
-16\sigma^2-\Bigl(\frac{20}{3}-\frac{5}{2\sqrt3}\Bigr)^2=48-\frac{32}{\sqrt3}-\frac{400}{9}+\frac{100}{3\sqrt3}-\frac{25}{12}=\frac{53}{36}+\frac{4}{3\sqrt3}>0.
-\]
-Hence $t_6>1/\beta$, so $T_6=t_6^2>2\sqrt3$ and both flags are strictly active at $T_6$. Therefore $G_6(T_6)=H_6(t_6)=m_6$, and combined with the range $T\le 2\sqrt3$ we get $\sup_{T>1}G_6(T)=m_6$.
+Next, $m_6<1/3$ is equivalent to $\tfrac23<\tfrac12\sqrt{3-2/\sqrt3}$, that is $\tfrac{16}{9}<3-2/\sqrt3$, or $2/\sqrt3<\tfrac{11}{9}$, or $18<11\sqrt3$, and squaring gives $324<363$.
 
-Finally $m_6<1/3$ is equivalent to $\tfrac23<\tfrac12\sqrt{3-2/\sqrt3}$, that is $\tfrac{16}{9}<3-2/\sqrt3$, or $2/\sqrt3<\tfrac{11}{9}$, or $18<11\sqrt3$, and squaring gives $324<363$.
+It remains to check that both flags are active at $t_6$. Since $m_6<1/3$ and $(\alpha+\beta)^2=1+2/\sqrt3>2$,
+\[
+t_6=\frac{\alpha+\beta}{2m_6}>\frac32\sqrt2>2>12^{1/4}=\frac1\beta,
+\]
+where $\tfrac32\sqrt2>2$ because $\tfrac94\cdot 2=\tfrac92>4$, and $2>12^{1/4}$ because $16>12$. Thus $t_6>1/\beta$, so $T_6=t_6^2>2\sqrt3$ and both flags are strictly active at $T_6$. Therefore $G_6(T_6)=H_6(t_6)=m_6$, and combined with the range $T\le 2\sqrt3$ we get $\sup_{T>1}G_6(T)=m_6$.
 
 (iv) The combination on the cover $X$ is one quarter of $G_6(T)$, so its supremum is $m_6/4=\tfrac14-\tfrac18\sqrt{3-2/\sqrt3}$, and $m_6/4<\tfrac13/4=\tfrac1{12}$ by (iii). In Lean's units the same quantity is half of $G_6(T)$, with supremum $m_6/2=\tfrac12-\tfrac14\sqrt{3-2/\sqrt3}<\tfrac16$.
 \end{proof}
+
+\begin{remark}[The common interval parameter]
+\label{rem:commonT}
+In Proposition~\ref{prop:onelayer} both flags of a cover are evaluated at the same interval parameter $T$. The sources use one order profile per cover. In \cite[Section~4.1]{OAI} the number of layers is given by a single profile, $a_D=2\,\mathbf 1_{[1,2)}+\mathbf 1_{[2,5)}$ on $D$ and $a_X=2\,\mathbf 1_{[1,4)}$ on $X$, and the local gain of Equation~(4.9) integrates $I_{a(z)}(wz)$ against this profile for the flag under consideration; the flag enters through its height $S$ and its weight $w$, and \cite[Section~4.1]{OAI} allows the weight to depend on the place and the mark. The underlying inequality \cite[Theorem~2.1]{OAI31} is likewise stated for data containing a single order profile $a$, a nonnegative integer-valued step function of the frequency. In Lean, \code{Admissible} in \code{Cyclic/BridgeStability.lean} carries one parameter $q$ and requires \code{Credible} at every place for that same $q$, and \code{Fiber.unitGain} evaluates both flags at the same \code{F.q}. These facts concern the profile of the construction as a whole. None of the cited sources states a one-layer optimization with a separate interval for each flag, and none states that such a choice is excluded.
+
+The distinction matters quantitatively. For a single flag of height $S>0$, the bound $g_1(S;T)\le m$ for $T>e^{2S}$ is equivalent, as in the proof of Proposition~\ref{prop:onelayer}(i), to the nonnegativity of a quadratic whose discriminant vanishes at $m=\tfrac12\bigl(1-\sqrt{1-e^{-2S}}\bigr)$, and the resulting maximizer $t=\alpha/(2m)$ is active, since $\alpha^2>2m$ is equivalent to $\sqrt{1-\alpha^2}>(1-\alpha^2)$, which holds because $0<1-\alpha^2<1$. Hence $\sup_{T>1}g_1(S;T)=\tfrac12\bigl(1-\sqrt{1-e^{-2S}}\bigr)$. If the two flags could be given independent parameters, the relevant quantity on \code{Fiber.six} would therefore be
+\[
+\sup_{T_1,T_2>1}\Bigl(g_1(S_{\mathrm{short}};T_1)+g_1(S_{\mathrm{long}};T_2)\Bigr)
+=\frac{1-\sqrt{1-\sqrt3/2}}{2}+\frac{1-\sqrt{1-\sqrt3/6}}{2}
+=0.39529\ldots>\frac13,
+\]
+since $e^{-2S_{\mathrm{short}}}=\sqrt3/2$ and $e^{-2S_{\mathrm{long}}}=\sqrt3/6$. This exceeds both the common-interval supremum $0.32079\ldots$ and the threshold $1/3$. The obstruction established here applies to the common-interval one-layer model. Whether independently chosen interval parameters can be accommodated within the underlying spectral construction is a separate question.
+\end{remark}
 
 \section{Open simplification problems}
 \label{sec:problems}
@@ -475,6 +484,11 @@ Find explicit $C>0$ and $0<\delta<2$ and an elementary proof that every primitiv
 If Problem~\ref{prob:C} is solved, then Lemma~\ref{lem:parity} gives $2^{p-1}<z\le C(2-\delta)^p$, and $C(2-\delta)^p/2^{p-1}=2C\bigl((2-\delta)/2\bigr)^p\to 0$, so only finitely many primes $p$ remain.
 
 We do not know of progress on any of Problems~\ref{prob:A}--\ref{prob:C}.
+
+\begin{remark}[Relaxing the common-interval restriction]
+\label{rem:relax}
+A further question arises from Section~\ref{sec:obstructions}: can the common-interval restriction of Proposition~\ref{prop:onelayer} be relaxed within the underlying spectral construction, so that the short and long flags are assigned independent interval parameters? Remark~\ref{rem:commonT} shows that on \code{Fiber.six} the independent one-layer supremum is $0.39529\ldots>1/3$, so an affirmative answer would remove the one-layer obstruction recorded there for that cover. The cited sources use one order profile per cover, but we have not determined whether a construction with separate profiles for the two flags is compatible with them.
+\end{remark}
 
 \appendix
 \section{Historical observations}
