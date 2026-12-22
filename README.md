@@ -54,11 +54,15 @@ used in it depends on the results of the preprint or their counterparts in the L
 
 GitHub Actions runs on pushes to `main`, on pull requests, and on manual dispatch. The workflow
 checks that `scripts/verify_paper.py` passes in a clean Python 3 environment, that
-`lean/CeilingChecks.lean` compiles with Lean 4.34.1, and that `lean/Direct74.lean` compiles
-against [`openai/math`](https://github.com/openai/math) at commit `25d68c0` with no `sorry`.
-These checks confirm that the scripts and Lean files in this repository run as documented.
-They do not independently prove FLT: the height bound used by the paper remains conditional
-on OpenAI's preprint and its Lean development.
+`lean/CeilingChecks.lean` and `lean/ParityLemma.lean` compile with Lean 4.34.1, and that
+`lean/Direct74.lean` compiles against [`openai/math`](https://github.com/openai/math) at commit
+`25d68c0` with no `sorry`. After compilation, `scripts/check_lean_axioms.py` reads the
+`#print axioms` output of every main theorem in those three files and fails the workflow if any
+theorem depends on an axiom outside `{propext, Classical.choice, Quot.sound}` (including
+`sorryAx`, `Lean.ofReduceBool`, and `Lean.trustCompiler`). A theorem that depends on no axioms
+passes. These checks confirm that the scripts and Lean files in this repository run as
+documented. They do not independently prove FLT: the height bound used by the paper remains
+conditional on OpenAI's preprint and its Lean development.
 
 ## Sources and commits
 
@@ -77,9 +81,11 @@ paper/flt-simplification.tex     LaTeX source
 paper/flt-simplification.pdf     compiled paper
 scripts/verify_paper.py          checks every numerical and algebraic claim in the paper
 scripts/audit_lean_deps.py       reproduces the Section 4 Lean dependency counts
+scripts/check_lean_axioms.py     fails if a checked Lean theorem uses a non-standard axiom
+lean/ParityLemma.lean            Lemma 2.2: parity bound z > 2^{p-1}, and the p ≥ 7 corollary
 lean/Direct74.lean               Appendix B: Lean 4 proof from the public c4_lt bound
 lean/CeilingChecks.lean          Appendix C: finite modular and numerical certificates
-.github/workflows/ci.yml         GitHub Actions: paper checks and Lean compilation
+.github/workflows/ci.yml         GitHub Actions: paper checks, Lean compilation, axiom gate
 LICENSE                          MIT
 \`\`\`
 
@@ -191,6 +197,35 @@ lean CeilingChecks.lean
 
 It checks the modular tests and the numerical threshold comparisons of Appendix C. It does
 not formalize the surrounding reduction, and it does not prove any upper height bound.
+
+**`lean/ParityLemma.lean`** (Lemma 2.2) is likewise standalone (Lean 4.34.1, `import Std` only):
+
+```bash
+cd lean
+lean ParityLemma.lean
+```
+
+It formalizes the parity bound: if `p ≥ 3` is prime and `x`, `y`, `z` are positive pairwise
+coprime integers with `x^p + y^p = z^p`, then `z > 2^{p-1}`. A companion theorem records the
+comparison used in Section 2: under the additional hypothesis `z^p < 2^{42}`, no such solution
+exists for a prime `p ≥ 7`. The file does not prove the height bound, and that corollary
+remains conditional on Theorem 1.2 of OpenAI's preprint.
+
+To check that the main theorems in these files use only standard Lean axioms:
+
+```bash
+cd lean
+lean CeilingChecks.lean 2>&1 | tee /tmp/ceiling-checks.log
+lean ParityLemma.lean 2>&1 | tee /tmp/parity-lemma.log
+python3 ../scripts/check_lean_axioms.py /tmp/ceiling-checks.log \
+  CeilingChecks.first CeilingChecks.five CeilingChecks.seven CeilingChecks.sizes
+python3 ../scripts/check_lean_axioms.py /tmp/parity-lemma.log \
+  ParityLemma.parity_bound_of_odd ParityLemma.parity_bound \
+  ParityLemma.mul_pred_lt_of_pow_lt ParityLemma.no_solution_of_prime_ge_seven
+```
+
+The same script is applied in CI to `Direct74.lean` after that file is compiled against
+`openai/math`.
 
 ## Rebuild the PDF
 
