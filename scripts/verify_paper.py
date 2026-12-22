@@ -177,6 +177,35 @@ def verify_table_3() -> None:
     lean_base = math.floor(2.0 ** (74.0 / 5.0))
     check("Lean rounded bound floor(2^(74/5)) == 28,526", lean_base == 28_526, f"value={lean_base}")
 
+    # Section 5: as d -> c, Lean's unit gain is 2 * g_1(S/2; q), not 2 * g_1(S; q).
+    def g1(S: float, T: float) -> float:
+        s_eff = max(S, -0.5 * math.log(T))
+        return (math.exp(-s_eff) * math.sqrt(T) - 1.0) / (T - 1.0) if T > math.exp(2.0 * s_eff) else 0.0
+
+    for s_true, S in ((True, 0.0), (False, 0.5 * math.log(2.0))):
+        u = unit_gain(None, s_true)
+        check(f"Section 5: unitGain(inf) = 2 g_1(S/2; 21/8) at S = {S:.6f}",
+              abs(u - 2.0 * g1(S / 2.0, q)) < 1e-12,
+              f"u={u:.9f}, 2g1(S/2)={2.0 * g1(S / 2.0, q):.9f}, 2g1(S)={2.0 * g1(S, q):.9f}")
+
+    # The same identity from Equation (4.9): with d = c = 1, I_2 = 2 I_1, so the
+    # two-layer profile a = 2 on [1, q) gives the one-layer gain at height S/2, for every weight w.
+    def gain(S: float, w: float, two_layer: bool, n: int = 200_000) -> float:
+        h = (q - 1.0) / n
+        total = 0.0
+        for k in range(n):
+            z = 1.0 + (k + 0.5) * h
+            x = w * z
+            i_val = min(x, 1.0, 2.0 - x) if two_layer else min(x / 2.0, 1.0 - x / 2.0)
+            total += i_val / (z * z)
+        total *= h
+        R = (2.0 if two_layer else 1.0) * (1.0 - 1.0 / q)
+        return (total - S * w) / R
+
+    S_half = 0.25 * math.log(2.0)
+    ok = all(abs(gain(2.0 * S_half, w, True) - gain(S_half, w, False)) < 1e-9 for w in (0.3, 0.6, 0.9))
+    check("Section 5: two-layer Eq. (4.9) gain at height S equals one-layer gain at S/2 (d = c)", ok)
+
 
 def verify_section_5() -> None:
     print("\n4. Proposition 5.1 & Table 4 (exact analytical one-layer suprema)")
@@ -547,6 +576,8 @@ def verify_decimal_audit() -> None:
         "0.47899": local4,
         "0.3952869": indep,
         "0.09882": indep / 4,
+        "0.76330": 2 * (D(21 / 8).sqrt() - 1) / (D(21) / 8 - 1),
+        "0.44604": 2 * (D(2) ** (D(-1) / 4) * D(21 / 8).sqrt() - 1) / (D(21) / 8 - 1),
     }
     src = open(tex, encoding="utf-8").read()
     found = [m.group(1) for m in re.finditer(r"(\d+\.\d+)\s*(?:\\ldots|\.\.\.|\\dots)", src)]
