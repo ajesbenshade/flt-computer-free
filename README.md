@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/ajesbenshade/flt-computer-free/actions/workflows/ci.yml/badge.svg)](https://github.com/ajesbenshade/flt-computer-free/actions/workflows/ci.yml)
 
-**Aaron Esbenshade**, December 20, 2026. An expository and simplification note.
+**Aaron Esbenshade**, December 22, 2026. An expository and simplification note.
 
 - Paper (PDF): [\`paper/flt-simplification.pdf\`](paper/flt-simplification.pdf)
 - LaTeX source: [\`paper/flt-simplification.tex\`](paper/flt-simplification.tex)
@@ -62,9 +62,12 @@ in that Lake environment. After compilation, `scripts/check_lean_axioms.py` read
 `#print axioms` output of every main theorem in those files, including
 `prime_ge_five` and `flt_of_G`, and fails the workflow if any theorem depends on an axiom
 outside `{propext, Classical.choice, Quot.sound}` (including `sorryAx`, `Lean.ofReduceBool`,
-and `Lean.trustCompiler`). A theorem that depends on no axioms passes. These checks confirm
-that the scripts and Lean files in this repository run as documented. They do not independently
-prove FLT: `flt_of_G` is the implication `G → FermatLastTheorem`, and `G` itself remains
+and `Lean.trustCompiler`). A theorem that depends on no axioms passes. A further job compiles
+`paper/flt-simplification.tex` with `pdflatex`, fails on LaTeX errors or undefined references
+or citations, builds an arXiv source tarball containing only `flt-simplification.tex`, and
+recompiles that bundle from scratch. These checks confirm that the scripts, Lean files, and
+paper source in this repository run as documented. They do not independently prove FLT:
+`flt_of_G` is the implication `G → FermatLastTheorem`, and `G` itself remains
 conditional on OpenAI's preprint and its Lean development.
 
 ## Sources and commits
@@ -89,7 +92,7 @@ lean/ParityLemma.lean            Lemma 2.2: parity bound z > 2^{p-1}, and the p 
 lean/Direct74.lean               Appendix B: Lean 4 proof from the public c4_lt bound
 lean/PrimeGeFive.lean            Appendix B: primes p ≥ 5, and G → FermatLastTheorem
 lean/CeilingChecks.lean          Appendix C: finite modular and numerical certificates
-.github/workflows/ci.yml         GitHub Actions: paper checks, Lean compilation, axiom gate
+.github/workflows/ci.yml         GitHub Actions: paper checks, Lean compilation, axiom gate, PDF and arXiv bundle
 LICENSE                          MIT
 \`\`\`
 
@@ -270,6 +273,12 @@ mathtools, booktabs, array, microtype, enumitem, hyperref).
 cd paper
 pdflatex flt-simplification.tex
 pdflatex flt-simplification.tex   # second pass for the table of contents and references
+\`\`\`
+
+The arXiv source bundle is the single file \`flt-simplification.tex\`:
+
+\`\`\`bash
+tar -czf flt-simplification-arxiv.tar.gz -C paper flt-simplification.tex
 \`\`\`
 
 ## License

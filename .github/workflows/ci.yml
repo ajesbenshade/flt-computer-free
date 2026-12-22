@@ -245,3 +245,75 @@ jobs:
           python3 scripts/check_lean_axioms.py /tmp/prime-ge-five.log \
             OAI.NumberTheory.Beal.Direct74.prime_ge_five \
             OAI.NumberTheory.Beal.Direct74.flt_of_G
+
+  build-paper:
+    name: Build paper PDF and arXiv bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install TeX Live
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            texlive-latex-base \
+            texlive-latex-recommended \
+            texlive-latex-extra \
+            texlive-fonts-recommended \
+            cm-super
+
+      - name: Compile paper/flt-simplification.tex
+        working-directory: paper
+        run: |
+          set -euo pipefail
+          pdflatex -interaction=nonstopmode -halt-on-error flt-simplification.tex
+          pdflatex -interaction=nonstopmode -halt-on-error flt-simplification.tex
+          if grep -E "LaTeX Warning: Reference .* undefined|LaTeX Warning: Citation .* undefined|There were undefined references" flt-simplification.log; then
+            echo "Undefined references or citations in flt-simplification.log."
+            exit 1
+          fi
+          if grep -E "^!" flt-simplification.log; then
+            echo "LaTeX errors in flt-simplification.log."
+            exit 1
+          fi
+          test -f flt-simplification.pdf
+
+      - name: Build arXiv source tarball
+        run: |
+          set -euo pipefail
+          tar -czf flt-simplification-arxiv.tar.gz -C paper flt-simplification.tex
+          mapfile -t members < <(tar -tzf flt-simplification-arxiv.tar.gz)
+          if [ "${#members[@]}" -ne 1 ] || [ "${members[0]}" != "flt-simplification.tex" ]; then
+            echo "arXiv tarball must contain only flt-simplification.tex; got: ${members[*]-}"
+            tar -tzf flt-simplification-arxiv.tar.gz
+            exit 1
+          fi
+
+      - name: Compile the arXiv bundle from scratch
+        run: |
+          set -euo pipefail
+          bundle_dir="$(mktemp -d)"
+          tar -xzf flt-simplification-arxiv.tar.gz -C "$bundle_dir"
+          cd "$bundle_dir"
+          pdflatex -interaction=nonstopmode -halt-on-error flt-simplification.tex
+          pdflatex -interaction=nonstopmode -halt-on-error flt-simplification.tex
+          if grep -E "LaTeX Warning: Reference .* undefined|LaTeX Warning: Citation .* undefined|There were undefined references" flt-simplification.log; then
+            echo "Undefined references or citations when compiling the arXiv bundle."
+            exit 1
+          fi
+          if grep -E "^!" flt-simplification.log; then
+            echo "LaTeX errors when compiling the arXiv bundle."
+            exit 1
+          fi
+          test -f flt-simplification.pdf
+
+      - name: Upload PDF and arXiv source bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: flt-simplification-paper
+          path: |
+            paper/flt-simplification.pdf
+            flt-simplification-arxiv.tar.gz
+          if-no-files-found: error
