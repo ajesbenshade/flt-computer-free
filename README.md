@@ -1,5 +1,7 @@
 # A Computer-Free Deduction of Fermat's Last Theorem from a Height Bound for Full Integers
 
+[![CI](https://github.com/ajesbenshade/flt-computer-free/actions/workflows/ci.yml/badge.svg)](https://github.com/ajesbenshade/flt-computer-free/actions/workflows/ci.yml)
+
 **Aaron Esbenshade**, December 20, 2026. An expository and simplification note.
 
 - Paper (PDF): [\`paper/flt-simplification.pdf\`](paper/flt-simplification.pdf)
@@ -48,6 +50,16 @@ Theorem.
 The note does **not** prove FLT independently of OpenAI's preprint: every upper height bound
 used in it depends on the results of the preprint or their counterparts in the Lean development.
 
+## Continuous integration
+
+GitHub Actions runs on pushes to `main`, on pull requests, and on manual dispatch. The workflow
+checks that `scripts/verify_paper.py` passes in a clean Python 3 environment, that
+`lean/CeilingChecks.lean` compiles with Lean 4.34.1, and that `lean/Direct74.lean` compiles
+against [`openai/math`](https://github.com/openai/math) at commit `25d68c0` with no `sorry`.
+These checks confirm that the scripts and Lean files in this repository run as documented.
+They do not independently prove FLT: the height bound used by the paper remains conditional
+on OpenAI's preprint and its Lean development.
+
 ## Sources and commits
 
 | Source | Commit / version |
@@ -67,6 +79,7 @@ scripts/verify_paper.py          checks every numerical and algebraic claim in t
 scripts/audit_lean_deps.py       reproduces the Section 4 Lean dependency counts
 lean/Direct74.lean               Appendix B: Lean 4 proof from the public c4_lt bound
 lean/CeilingChecks.lean          Appendix C: finite modular and numerical certificates
+.github/workflows/ci.yml         GitHub Actions: paper checks and Lean compilation
 LICENSE                          MIT
 \`\`\`
 

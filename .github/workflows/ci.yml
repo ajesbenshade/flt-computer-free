@@ -1,0 +1,157 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MATH_COMMIT: 25d68c071b4859f800ddbe07a3d51f37830104d2
+  LEAN_TOOLCHAIN: leanprover/lean4:v4.34.1
+
+jobs:
+  verify-paper:
+    name: Verify paper claims
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run scripts/verify_paper.py
+        run: python3 scripts/verify_paper.py
+
+  lean-ceiling-checks:
+    name: Compile CeilingChecks.lean
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and Lean
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          elan toolchain install "$LEAN_TOOLCHAIN"
+          elan default "$LEAN_TOOLCHAIN"
+          lean --version
+
+      - name: Fail if Lean sources contain sorry or admit
+        run: |
+          if grep -nE '\b(sorry|admit)\b' lean/*.lean; then
+            echo "Lean sources must not contain sorry or admit."
+            exit 1
+          fi
+
+      - name: Compile lean/CeilingChecks.lean
+        working-directory: lean
+        run: |
+          set -o pipefail
+          lean CeilingChecks.lean 2>&1 | tee /tmp/ceiling-checks.log
+          if grep -qiE "declaration uses 'sorry'|error:" /tmp/ceiling-checks.log; then
+            echo "CeilingChecks.lean compilation reported sorry or an error."
+            exit 1
+          fi
+
+  lean-direct74:
+    name: Compile Direct74.lean against openai/math
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force || true
+          df -h /
+
+      - name: Fail if Lean sources contain sorry or admit
+        run: |
+          if grep -nE '\b(sorry|admit)\b' lean/*.lean; then
+            echo "Lean sources must not contain sorry or admit."
+            exit 1
+          fi
+
+      - name: Cache Lean toolchain, Mathlib downloads, and OAI build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/mathlib
+            ~/.elan/toolchains
+            vendor/openai-math/lean/.lake/build
+          key: lean-${{ runner.os }}-${{ env.MATH_COMMIT }}-v1
+          restore-keys: |
+            lean-${{ runner.os }}-${{ env.MATH_COMMIT }}-
+
+      - name: Install elan and Lean
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          elan toolchain install "$LEAN_TOOLCHAIN"
+          elan default "$LEAN_TOOLCHAIN"
+          lean --version
+          lake --version
+
+      - name: Sparse checkout openai/math at the pinned commit
+        run: |
+          git clone --filter=blob:none --sparse https://github.com/openai/math.git vendor/openai-math
+          git -C vendor/openai-math sparse-checkout set lean
+          git -C vendor/openai-math checkout "$MATH_COMMIT"
+          actual="$(git -C vendor/openai-math rev-parse HEAD)"
+          if [ "$actual" != "$MATH_COMMIT" ]; then
+            echo "Expected openai/math $MATH_COMMIT, got $actual"
+            exit 1
+          fi
+          toolchain="$(tr -d '[:space:]' < vendor/openai-math/lean/lean-toolchain)"
+          if [ "$toolchain" != "$LEAN_TOOLCHAIN" ]; then
+            echo "Expected toolchain $LEAN_TOOLCHAIN, got $toolchain"
+            exit 1
+          fi
+          df -h /
+
+      - name: Fetch Mathlib cache
+        working-directory: vendor/openai-math/lean
+        run: |
+          lake exe cache get
+          df -h /
+
+      - name: Build Cyclic.Rational
+        working-directory: vendor/openai-math/lean
+        run: |
+          # Compiling only this module stays within the documented subset of openai/math.
+          sudo sysctl -w vm.max_map_count=262144
+          lake build OAI.NumberTheory.Beal.Cyclic.Rational
+          df -h /
+
+      - name: Compile lean/Direct74.lean
+        working-directory: vendor/openai-math/lean
+        run: |
+          set -o pipefail
+          cp "$GITHUB_WORKSPACE/lean/Direct74.lean" .
+          lake env lean Direct74.lean 2>&1 | tee /tmp/direct74.log
+          if grep -qiE "declaration uses 'sorry'|error:" /tmp/direct74.log; then
+            echo "Direct74.lean compilation reported sorry or an error."
+            exit 1
+          fi
+          if grep -q "sorryAx" /tmp/direct74.log; then
+            echo "Direct74.lean depends on sorryAx."
+            exit 1
+          fi
