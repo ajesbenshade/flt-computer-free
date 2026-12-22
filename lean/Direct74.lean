@@ -273,6 +273,9 @@ theorem bounded7 {x y z : ℕ} (hx : 0 < x) (hy : 0 < y)
     Nat.prime_two.coprime_iff_not_dvd.mp (Nat.Coprime.of_dvd_left h yz.symm)
   omega
 
+#print axioms bounded
+#print axioms bounded7
+
 theorem ceiling (G : Global Shape.Local) {x y z p : ℕ} (hp : 4 ≤ p)
     (hx : 0 < x) (hy : 0 < y) (xy : x.Coprime y) (xz : x.Coprime z)
     (yz : y.Coprime z) (eq : x^p + y^p = z^p) : z^p < 2^74 := by
@@ -287,6 +290,8 @@ theorem ceiling (G : Global Shape.Local) {x y z p : ℕ} (hp : 4 ≤ p)
       (yz.symm.pow_left p).pow_right p, .inl eq.symm⟩
   exact lt_of_le_of_lt (le_max_left _ _) ((rationalBounds G).c4_lt h
     ((Full.pow hz p).mono hp) ((Full.pow hx p).mono hp) ((Full.pow hy p).mono hp))
+
+#print axioms ceiling
 
 theorem exponent5 (G : Global Shape.Local) {x y z : ℕ}
     (hx : 0 < x) (hy : 0 < y) (xy : x.Coprime y) (xz : x.Coprime z)

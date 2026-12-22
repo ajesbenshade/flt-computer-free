@@ -35,7 +35,7 @@ jobs:
         run: python3 scripts/verify_paper.py
 
   lean-ceiling-checks:
-    name: Compile CeilingChecks.lean
+    name: Compile standalone Lean files
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -51,10 +51,10 @@ jobs:
           elan default "$LEAN_TOOLCHAIN"
           lean --version
 
-      - name: Fail if Lean sources contain sorry or admit
+      - name: Fail if Lean sources contain sorry, admit, or native_decide
         run: |
-          if grep -nE '\b(sorry|admit)\b' lean/*.lean; then
-            echo "Lean sources must not contain sorry or admit."
+          if grep -nE '\b(sorry|admit|native_decide)\b' lean/*.lean; then
+            echo "Lean sources must not contain sorry, admit, or native_decide."
             exit 1
           fi
 
@@ -67,6 +67,32 @@ jobs:
             echo "CeilingChecks.lean compilation reported sorry or an error."
             exit 1
           fi
+
+      - name: Compile lean/ParityLemma.lean
+        working-directory: lean
+        run: |
+          set -o pipefail
+          lean ParityLemma.lean 2>&1 | tee /tmp/parity-lemma.log
+          if grep -qiE "declaration uses 'sorry'|error:" /tmp/parity-lemma.log; then
+            echo "ParityLemma.lean compilation reported sorry or an error."
+            exit 1
+          fi
+
+      - name: Check CeilingChecks.lean axioms
+        run: |
+          python3 scripts/check_lean_axioms.py /tmp/ceiling-checks.log \
+            CeilingChecks.first \
+            CeilingChecks.five \
+            CeilingChecks.seven \
+            CeilingChecks.sizes
+
+      - name: Check ParityLemma.lean axioms
+        run: |
+          python3 scripts/check_lean_axioms.py /tmp/parity-lemma.log \
+            ParityLemma.parity_bound_of_odd \
+            ParityLemma.parity_bound \
+            ParityLemma.mul_pred_lt_of_pow_lt \
+            ParityLemma.no_solution_of_prime_ge_seven
 
   lean-direct74:
     name: Compile Direct74.lean against openai/math
@@ -82,10 +108,10 @@ jobs:
           sudo docker image prune --all --force || true
           df -h /
 
-      - name: Fail if Lean sources contain sorry or admit
+      - name: Fail if Lean sources contain sorry, admit, or native_decide
         run: |
-          if grep -nE '\b(sorry|admit)\b' lean/*.lean; then
-            echo "Lean sources must not contain sorry or admit."
+          if grep -nE '\b(sorry|admit|native_decide)\b' lean/*.lean; then
+            echo "Lean sources must not contain sorry, admit, or native_decide."
             exit 1
           fi
 
@@ -155,3 +181,12 @@ jobs:
             echo "Direct74.lean depends on sorryAx."
             exit 1
           fi
+
+      - name: Check Direct74.lean axioms
+        run: |
+          python3 scripts/check_lean_axioms.py /tmp/direct74.log \
+            OAI.NumberTheory.Beal.Direct74.bounded \
+            OAI.NumberTheory.Beal.Direct74.bounded7 \
+            OAI.NumberTheory.Beal.Direct74.ceiling \
+            OAI.NumberTheory.Beal.Direct74.exponent5 \
+            OAI.NumberTheory.Beal.Direct74.exponent7

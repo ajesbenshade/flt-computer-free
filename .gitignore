@@ -29,3 +29,6 @@ venv/
 .DS_Store
 *.swp
 *~
+
+# Local openai/math checkout used to compile Direct74.lean
+vendor/
