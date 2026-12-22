@@ -55,13 +55,16 @@ used in it depends on the results of the preprint or their counterparts in the L
 GitHub Actions runs on pushes to `main`, on pull requests, and on manual dispatch. The workflow
 checks that `scripts/verify_paper.py` passes in a clean Python 3 environment, that
 `lean/CeilingChecks.lean` and `lean/ParityLemma.lean` compile with Lean 4.34.1, and that
-`lean/Direct74.lean` compiles against [`openai/math`](https://github.com/openai/math) at commit
-`25d68c0` with no `sorry`. After compilation, `scripts/check_lean_axioms.py` reads the
-`#print axioms` output of every main theorem in those three files and fails the workflow if any
-theorem depends on an axiom outside `{propext, Classical.choice, Quot.sound}` (including
-`sorryAx`, `Lean.ofReduceBool`, and `Lean.trustCompiler`). A theorem that depends on no axioms
-passes. These checks confirm that the scripts and Lean files in this repository run as
-documented. They do not independently prove FLT: the height bound used by the paper remains
+`lean/Direct74.lean` and `lean/PrimeGeFive.lean` compile against
+[`openai/math`](https://github.com/openai/math) at commit `25d68c0` with no `sorry`.
+`PrimeGeFive.lean` imports the standalone `ParityLemma.lean` module together with `Direct74.lean`
+in that Lake environment. After compilation, `scripts/check_lean_axioms.py` reads the
+`#print axioms` output of every main theorem in those files, including
+`prime_ge_five` and `flt_of_G`, and fails the workflow if any theorem depends on an axiom
+outside `{propext, Classical.choice, Quot.sound}` (including `sorryAx`, `Lean.ofReduceBool`,
+and `Lean.trustCompiler`). A theorem that depends on no axioms passes. These checks confirm
+that the scripts and Lean files in this repository run as documented. They do not independently
+prove FLT: `flt_of_G` is the implication `G → FermatLastTheorem`, and `G` itself remains
 conditional on OpenAI's preprint and its Lean development.
 
 ## Sources and commits
@@ -84,6 +87,7 @@ scripts/audit_lean_deps.py       reproduces the Section 4 Lean dependency counts
 scripts/check_lean_axioms.py     fails if a checked Lean theorem uses a non-standard axiom
 lean/ParityLemma.lean            Lemma 2.2: parity bound z > 2^{p-1}, and the p ≥ 7 corollary
 lean/Direct74.lean               Appendix B: Lean 4 proof from the public c4_lt bound
+lean/PrimeGeFive.lean            Appendix B: primes p ≥ 5, and G → FermatLastTheorem
 lean/CeilingChecks.lean          Appendix C: finite modular and numerical certificates
 .github/workflows/ci.yml         GitHub Actions: paper checks, Lean compilation, axiom gate
 LICENSE                          MIT
@@ -209,7 +213,37 @@ It formalizes the parity bound: if `p ≥ 3` is prime and `x`, `y`, `z` are posi
 coprime integers with `x^p + y^p = z^p`, then `z > 2^{p-1}`. A companion theorem records the
 comparison used in Section 2: under the additional hypothesis `z^p < 2^{42}`, no such solution
 exists for a prime `p ≥ 7`. The file does not prove the height bound, and that corollary
-remains conditional on Theorem 1.2 of OpenAI's preprint.
+remains conditional on Theorem 1.2 of OpenAI's preprint. It stays standalone so it can be
+compiled without `openai/math`.
+
+**`lean/PrimeGeFive.lean`** unifies Appendix B and records the resulting implication to
+Mathlib's `FermatLastTheorem`. Both theorems were contributed by Yanush Feshter
+([`@YaffFesh`](https://x.com/YaffFesh),
+[X reply](https://x.com/YaffFesh/status/2135417615300346196)).
+
+- `OAI.NumberTheory.Beal.Direct74.prime_ge_five`: assuming `Global Shape.Local`, there is no
+  positive pairwise coprime solution of `x^p + y^p = z^p` for any prime `p ≥ 5`. Drafted with
+  Claude and verified by compilation on `main@74931d9`. It uses `Direct74.ceiling`
+  (`z^p < 2^{74}`), `ParityLemma.mul_pred_lt_of_pow_lt`, and the existing `exponent5` /
+  `exponent7` exclusions.
+- `OAI.NumberTheory.Beal.Direct74.flt_of_G`: `Global Shape.Local → FermatLastTheorem`. Written
+  with Claude Opus 5.5. This proves the implication `G ⟹ FermatLastTheorem`, conditional on
+  `G` as an input from `openai/math`. Exponent 4 and the reduction to odd primes come from
+  Mathlib (`FermatLastTheorem.of_odd_primes`, which uses `fermatLastTheoremFour`); exponent 3
+  is Mathlib's `fermatLastTheoremThree`; primes `p ≥ 5` are `prime_ge_five`.
+
+Compile the file in the same `openai/math` Lake environment as `Direct74.lean`, after copying
+`ParityLemma.lean`, `Direct74.lean`, and `PrimeGeFive.lean` into that checkout's `lean/`
+directory:
+
+```bash
+lake env lean -o .lake/build/lib/lean/ParityLemma.olean ParityLemma.lean
+lake env lean -o .lake/build/lib/lean/Direct74.olean Direct74.lean
+lake env lean PrimeGeFive.lean
+```
+
+The file does not duplicate `ParityLemma.lean`. Both theorems remain conditional on `G`,
+hence on the public `c4_lt` bound from `openai/math`.
 
 To check that the main theorems in these files use only standard Lean axioms:
 
@@ -224,8 +258,8 @@ python3 ../scripts/check_lean_axioms.py /tmp/parity-lemma.log \
   ParityLemma.mul_pred_lt_of_pow_lt ParityLemma.no_solution_of_prime_ge_seven
 ```
 
-The same script is applied in CI to `Direct74.lean` after that file is compiled against
-`openai/math`.
+The same script is applied in CI to `Direct74.lean` and `PrimeGeFive.lean` after those files
+are compiled against `openai/math`.
 
 ## Rebuild the PDF
 

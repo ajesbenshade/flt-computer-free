@@ -95,7 +95,7 @@ jobs:
             ParityLemma.no_solution_of_prime_ge_seven
 
   lean-direct74:
-    name: Compile Direct74.lean against openai/math
+    name: Compile Direct74.lean and PrimeGeFive.lean against openai/math
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -208,3 +208,40 @@ jobs:
             OAI.NumberTheory.Beal.Direct74.ceiling \
             OAI.NumberTheory.Beal.Direct74.exponent5 \
             OAI.NumberTheory.Beal.Direct74.exponent7
+
+      - name: Compile lean/PrimeGeFive.lean
+        working-directory: vendor/openai-math/lean
+        run: |
+          set -o pipefail
+          # ParityLemma stays a standalone Std file; compile it here as a module
+          # so PrimeGeFive can import it next to Direct74 in this Lake environment.
+          cp "$GITHUB_WORKSPACE/lean/ParityLemma.lean" .
+          cp "$GITHUB_WORKSPACE/lean/Direct74.lean" .
+          cp "$GITHUB_WORKSPACE/lean/PrimeGeFive.lean" .
+          # lake env searches .lake/build/lib/lean, not the working directory.
+          mkdir -p .lake/build/lib/lean
+          lake env lean -o .lake/build/lib/lean/ParityLemma.olean ParityLemma.lean 2>&1 | tee /tmp/parity-lemma-math.log
+          if grep -qiE "declaration uses 'sorry'|error:" /tmp/parity-lemma-math.log; then
+            echo "ParityLemma.lean compilation in the openai/math environment reported sorry or an error."
+            exit 1
+          fi
+          lake env lean -o .lake/build/lib/lean/Direct74.olean Direct74.lean 2>&1 | tee /tmp/direct74-module.log
+          if grep -qiE "declaration uses 'sorry'|error:" /tmp/direct74-module.log; then
+            echo "Direct74.lean module compilation reported sorry or an error."
+            exit 1
+          fi
+          lake env lean PrimeGeFive.lean 2>&1 | tee /tmp/prime-ge-five.log
+          if grep -qiE "declaration uses 'sorry'|error:" /tmp/prime-ge-five.log; then
+            echo "PrimeGeFive.lean compilation reported sorry or an error."
+            exit 1
+          fi
+          if grep -q "sorryAx" /tmp/prime-ge-five.log; then
+            echo "PrimeGeFive.lean depends on sorryAx."
+            exit 1
+          fi
+
+      - name: Check PrimeGeFive.lean axioms
+        run: |
+          python3 scripts/check_lean_axioms.py /tmp/prime-ge-five.log \
+            OAI.NumberTheory.Beal.Direct74.prime_ge_five \
+            OAI.NumberTheory.Beal.Direct74.flt_of_G
