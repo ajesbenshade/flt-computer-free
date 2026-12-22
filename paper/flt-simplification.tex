@@ -1,3 +1,4 @@
+\pdfoutput=1
 \documentclass[11pt]{article}
 
 \usepackage[margin=1in]{geometry}
@@ -7,6 +8,11 @@
 \usepackage{enumitem}
 \PassOptionsToPackage{hyphens,obeyspaces}{url}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={A Computer-Free Deduction of Fermat's Last Theorem from a Height Bound for Full Integers},
+  pdfauthor={Aaron Esbenshade},
+  hidelinks
+}
 \DeclareUrlCommand\codeurl{\urlstyle{tt}\def\UrlBreaks{\do\.\do\/}\def\UrlBigBreaks{\do\/}}
 \DeclareRobustCommand{\code}[1]{\codeurl{#1}}
 
@@ -24,14 +30,19 @@
 
 \title{A Computer-Free Deduction of Fermat's Last Theorem\\ from a Height Bound for Full Integers\\[4pt]
 \large An expository and simplification note}
-\author{Aaron Esbenshade\thanks{Expository and simplification note analyzing OpenAI's preprint \emph{Beal's conjecture and primes of order three} (December 14, 2026) and its Lean~4 formalization in \code{openai/math}, commit \code{25d68c0}. Prepared with AI research assistance.}}
-\date{December 20, 2026}
+\author{Aaron Esbenshade\thanks{Expository and simplification note analyzing OpenAI's preprint \emph{Beal's conjecture and primes of order three} (December 14, 2026) and its Lean~4 formalization in \code{openai/math}, commit \code{25d68c0}.}}
+\date{December 22, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
 Assuming the height bound of Theorem~1.2 in OpenAI's \emph{Beal's conjecture and primes of order three}, we give a computer-free deduction of Fermat's Last Theorem. For a primitive solution of exponent $n\ge 4$, the height bound specializes to $z^n<2^{42}$. An elementary parity argument gives $z>2^{p-1}$ for odd prime exponents $p$, excluding every $p\ge 7$. The remaining exponent $p=5$ is excluded by reduction modulo $25$, elementary valuations, and convexity. Together with the classical descents for exponents $3$ and $4$, this completes the deduction without finite enumeration. We also derive a refined bound $z^n<2^{36}$ from the preprint's degree-$12$ cover alone, compare the preprint with its Lean~4 formalization, and determine the exact one-layer gain suprema in a common-interval model for four covers. Three fall strictly below their required thresholds, while the fourth approaches its threshold without attaining it.
+
+\medskip
+\noindent\textit{2020 Mathematics Subject Classification.} Primary 11D41; Secondary 11D61, 68V20.
+
+\noindent\textit{Key words and phrases.} Fermat's Last Theorem, Diophantine equations, height bounds, Lean~4, formal verification.
 \end{abstract}
 
 \tableofcontents
@@ -559,8 +570,6 @@ The companion file \code{Direct74.lean} derives the ceiling from
 both exceptional cases. The reduction for $p\ge11$ above uses the
 parity bound of Lemma~\ref{lem:parity}.
 
-% and before the bibliography. Needs amsmath, amssymb, amsthm and a
-% proposition environment. The optional page breaks below are for the PDF.
 \section{How weak a height bound would suffice?}
 \label{app:threshold}
 Let $x^p+y^p=z^p$ be a hypothetical solution in pairwise coprime positive
@@ -770,6 +779,30 @@ $j-1/2$ must be positive to deduce any upper bound by rearrangement.
 Even the relaxed target $T\le2^{655}$ requires
 $j\ge1/2+(1/2+2.020/\log 2)/655\approx0.505213$ for this calculation.
 The common-interval degree-four supremum $1/2$ still falls short.
+
+\section*{Reproducibility and Lean formalization}
+\label{sec:repro}
+
+The companion repository for this note is
+\url{https://github.com/ajesbenshade/flt-computer-free}.
+It contains the present source, the verification scripts, and four Lean~4 files.
+
+\begin{itemize}
+\item \code{lean/CeilingChecks.lean} is a standalone file of arithmetic ceiling checks for Appendix~\ref{app:threshold}. It uses Lean~4.34.1 and \code{import Std} only.
+\item \code{lean/ParityLemma.lean} is a standalone Lean~4.34.1 proof of the elementary parity bound $z>2^{p-1}$ of Lemma~\ref{lem:parity}, together with the comparison $p(p-1)<k$ used after a height bound $z^p<2^k$. It uses \code{import Std} only and does not prove any upper height bound.
+\item \code{lean/Direct74.lean} is compiled against \code{openai/math} at commit \code{25d68c0}. It proves \code{ceiling}, \code{bounded}, \code{bounded7}, \code{exponent5}, and \code{exponent7}, deriving $z^p<2^{74}$ from the public bound \code{c4\_lt} and excluding the exceptional exponents $5$ and $7$.
+\item \code{lean/PrimeGeFive.lean} is compiled against \code{openai/math} at commit \code{25d68c0}. It proves \code{prime\_ge\_five} for all primes $p\ge 5$, and \code{flt\_of\_G}: \code{Global Shape.Local} $\to$ \code{FermatLastTheorem}, connecting to Mathlib's \code{FermatLastTheorem} via \code{Mathlib.NumberTheory.FLT.Three} and \code{Mathlib.NumberTheory.FLT.Four}. The theorem \code{flt\_of\_G} proves the implication $G\implies\mathrm{FermatLastTheorem}$, conditional on $G$. It does not prove $G$ itself.
+\end{itemize}
+
+GitHub Actions runs a \code{\#print axioms} CI gate implemented by \code{scripts/check\_lean\_axioms.py}. After compilation, the gate verifies that every checked theorem depends only on the three standard axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}. The Lean sources are also required to contain no \code{sorry}, \code{admit}, or \code{native\_decide}. These checks confirm that the files compile and use only those axioms. They do not prove $G$, and they do not prove Fermat's Last Theorem independently of the height bound.
+
+\section*{Acknowledgments}
+
+I thank Yanush Feshter (\texttt{@YaffFesh}) for independent verification of the repository and the Lean proofs, for suggesting the parity-lemma formalization and the \code{\#print axioms} CI gate, and for contributing \code{prime\_ge\_five} and \code{flt\_of\_G} in \code{lean/PrimeGeFive.lean}.
+
+\section*{Use of AI tools}
+
+AI tools, including OpenAI/ChatGPT and Claude, together with Lean~4 formal verification, were used for drafting, exposition, and formalization assistance. No AI tool is listed as an author. I verified the mathematical arguments and the contents of this note, and I take full responsibility for them.
 
 \begin{thebibliography}{99}
 \raggedright

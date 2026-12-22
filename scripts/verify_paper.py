@@ -2,7 +2,7 @@
 r"""
 Standalone verification script for:
   "A Computer-Free Deduction of Fermat's Last Theorem from a Height Bound for
-   Full Integers" (Aaron Esbenshade, December 20, 2026)
+   Full Integers" (Aaron Esbenshade, December 22, 2026)
 
 Reproduces and asserts every numerical and algebraic claim in:
   - Theorem 2.5 (mod-25 fifth-power residues, sumset, 5^10 > 2^23 => 5^20/16 > 2^42)
