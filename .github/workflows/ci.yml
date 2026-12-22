@@ -115,6 +115,41 @@ jobs:
             exit 1
           fi
 
+      - name: Sparse checkout openai/math at the pinned commit
+        run: |
+          # Clone before restoring the Lake build cache. A cache hit recreates
+          # vendor/openai-math/lean/.lake/build, and git clone then fails because
+          # the destination already exists.
+          clone_ok=0
+          for attempt in 1 2 3 4; do
+            rm -rf vendor/openai-math
+            if git clone --filter=blob:none --sparse https://github.com/openai/math.git vendor/openai-math; then
+              clone_ok=1
+              break
+            fi
+            echo "Clone attempt $attempt failed."
+            if [ "$attempt" -lt 4 ]; then
+              sleep $((2 ** attempt * 2))
+            fi
+          done
+          if [ "$clone_ok" -ne 1 ]; then
+            echo "Failed to clone openai/math after 4 attempts."
+            exit 1
+          fi
+          git -C vendor/openai-math sparse-checkout set lean
+          git -C vendor/openai-math checkout "$MATH_COMMIT"
+          actual="$(git -C vendor/openai-math rev-parse HEAD)"
+          if [ "$actual" != "$MATH_COMMIT" ]; then
+            echo "Expected openai/math $MATH_COMMIT, got $actual"
+            exit 1
+          fi
+          toolchain="$(tr -d '[:space:]' < vendor/openai-math/lean/lean-toolchain)"
+          if [ "$toolchain" != "$LEAN_TOOLCHAIN" ]; then
+            echo "Expected toolchain $LEAN_TOOLCHAIN, got $toolchain"
+            exit 1
+          fi
+          df -h /
+
       - name: Cache Lean toolchain, Mathlib downloads, and OAI build artifacts
         uses: actions/cache@v4
         with:
@@ -135,23 +170,6 @@ jobs:
           elan default "$LEAN_TOOLCHAIN"
           lean --version
           lake --version
-
-      - name: Sparse checkout openai/math at the pinned commit
-        run: |
-          git clone --filter=blob:none --sparse https://github.com/openai/math.git vendor/openai-math
-          git -C vendor/openai-math sparse-checkout set lean
-          git -C vendor/openai-math checkout "$MATH_COMMIT"
-          actual="$(git -C vendor/openai-math rev-parse HEAD)"
-          if [ "$actual" != "$MATH_COMMIT" ]; then
-            echo "Expected openai/math $MATH_COMMIT, got $actual"
-            exit 1
-          fi
-          toolchain="$(tr -d '[:space:]' < vendor/openai-math/lean/lean-toolchain)"
-          if [ "$toolchain" != "$LEAN_TOOLCHAIN" ]; then
-            echo "Expected toolchain $LEAN_TOOLCHAIN, got $toolchain"
-            exit 1
-          fi
-          df -h /
 
       - name: Fetch Mathlib cache
         working-directory: vendor/openai-math/lean
