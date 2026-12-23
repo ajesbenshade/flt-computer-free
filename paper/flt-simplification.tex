@@ -88,7 +88,7 @@ In the companion repository, the Python verification scripts and the Lean
 files \code{Direct74.lean}, \code{CeilingChecks.lean}, and
 \code{ParityLemma.lean} were written with Grok~4.7, while the Lean theorems
 \code{prime\_ge\_five} and \code{flt\_of\_G}, contributed by Yanush Feshter,
-were drafted with Claude and written with Claude Opus~5.5 in Claude
+were drafted with Claude (model version not recorded) and written with Claude Opus~5.5 in Claude
 Code~\cite{ClaudeCode}; both were checked by compilation and an axiom gate.
 Repository changes made through pull requests on December~21--22, 2026 carry
 Cursor Agent \cite{Cursor} as co-author (pull requests \#1--\#4) or Claude
@@ -100,11 +100,11 @@ recorded. This discussion and Appendix~\ref{app:ai-methods} were drafted on
 December~23, 2026 by Grok Bot following Taylor Dupuy's AI usage guide and the
 skills \texttt{write-materials-and-methods} and \texttt{latex-ai-statement} of
 \code{tdupu/agent-skills-public} \cite{DupuySkills}, from the repository
-history and the author's confirmations; the author takes full responsibility
-for their content. The models named here record the origin of text and code;
-they are neither authors nor mathematical authorities. I verified the
-mathematical arguments and the contents of this note, and I take full
-responsibility for them.
+history and the author's confirmations. The models named here record the origin
+of text and code; they are neither authors nor mathematical authorities. The
+author takes full responsibility for the mathematical arguments and contents of
+this note, which underwent multi-model adversarial review together with Lean~4
+and Python verification.
 
 \section{Computer-free deduction of Fermat's Last Theorem}
 \label{sec:endgame}
@@ -586,20 +586,25 @@ Here $z\le28526$. The nonzero fifth powers modulo $25$ are
 $\pm1,\pm7$, so exactly one base is divisible by $5$.
 For the corresponding pair, $625\mid d$.
 In fact $25\mid a$. To see this, suppose first that $5\mid x$,
-interchanging $x,y$ if necessary. The fifth powers $z-x$ and $x+y$
-are congruent modulo $5$, hence modulo $25$ because the four nonzero
-fifth-power residues are distinct modulo $5$. Their difference
-$z-y-2x$ is divisible by $25$, as is $z-y$, proving the claim.
-If $5\mid z$, the fifth powers $z-y$ and $z-x$ are negatives of one
-another modulo $5$, hence modulo $25$. Adding $x+y$ to their sum gives
-$25\mid 2z$. In either case $5^9\mid d$, impossible since
-$0<d<2z\le57052$.
+interchanging $x,y$ if necessary. Since $5\nmid y$ and $5\nmid z$,
+both $z-x$ and $x+y$ are fifth powers, and they are nonzero and
+congruent modulo $5$, hence congruent modulo $25$ because the four
+nonzero fifth-power residues are distinct modulo $5$. Their difference
+$z-y-2x$ is therefore divisible by $25$, as is $z-y$ since
+$625\mid d=z-y$, proving $25\mid x$.
+If $5\mid z$, then $5\nmid x$ and $5\nmid y$, so $z-y$ and $z-x$ are
+fifth powers that are nonzero and negatives of one another modulo $5$,
+hence modulo $25$. Adding $x+y$ to their sum gives $25\mid 2z$
+since $625\mid d=x+y$, proving $25\mid z$. In either case $5^9\mid d$,
+impossible since $0<d<2z\le57052$.
 
 \paragraph{Exponent seven.}
 Here $z\le1521$. Since $7^6>2z$, none of the bases is divisible by $7$.
 Thus $z-x,z-y,x+y$ are seventh powers. The first two are distinct
-(otherwise coprimality gives $x=y=1$), so they are $1$ and $128$.
-Consequently $128<z<x+y<3042$, forcing $x+y=2187$.
+(otherwise coprimality gives $x=y=1$) and less than $z$; since
+$3^7=2187>1521\ge z$, they are $1$ and $128$.
+Consequently $128<z<x+y<3042$, forcing $x+y=2187$ because
+$4^7=16384>3042$.
 It follows that $2z=1+128+2187=2316$. Thus $z$ and $z-128$ are
 both even, contradicting coprimality.
 
@@ -705,12 +710,10 @@ estimate for $p\ge7$, this proves that the single upper estimate
 $T\le2^{186}$ would suffice. There is no search over candidate solutions.
 
 \paragraph{Historical context.}
-The factorization into $r,s,t$ is classical; see P.~Ribenboim,
-\emph{13 Lectures on Fermat's Last Theorem}, Lecture XI, \S1.
+The factorization into $r,s,t$ is classical; see Ribenboim
+\cite[Lecture~XI, \S1]{Ribenboim}.
 The use of auxiliary primes to force a large sum or difference is also
-classical. R.~Laubenbacher and D.~Pengelley,
-\emph{Sophie Germain's grand plan to prove Fermat's Last Theorem},
-\S4.2.3 (\href{https://arxiv.org/abs/0801.1809}{arXiv:0801.1809}),
+classical; Laubenbacher and Pengelley \cite[\S4.2.3]{LP}
 discuss Legendre's factors $11,71,101$ at exponent five.
 The direct test above does not infer divisibility of a specific pair
 sum merely from divisibility of the product of the bases.
@@ -722,12 +725,12 @@ the hand calculation and is unnecessary for the $2^{186}$ target.
 For primes $p,q$ put $S=\{u^p:u\in\mathbb F_q\}$ and
 $S^*=S\setminus\{0\}$. At $(p,q)=(5,11),(7,29)$ the sets $S^*$
 are respectively $\{\pm1\}$ and $\{\pm1,\pm12\}$. In each case
-$p\notin S$, no two nonzero elements are consecutive modulo $q$,
+$p\notin S$, no two elements of $S^*$ sum to $1$ modulo $q$,
 and raising to the $p$th power permutes $S^*$.
 
 Suppose $p\nmid ABC$. If all three bases were nonzero modulo $q$,
-division of the signed equation by one term would give two consecutive
-nonzero $p$th powers. Hence we may take $q\mid A$. Now $E,F$ are
+division of the signed equation by one term would give two nonzero
+$p$th powers summing to $1$. Hence we may take $q\mid A$. Now $E,F$ are
 $p$th powers and reduce to $C,B$, respectively. Thus $B,-C\in S^*$.
 Since $B^p=(-C)^p$ modulo $q$, injectivity on $S^*$ gives $q\mid D$.
 But $Q\equiv pB^{p-1}\pmod q$ is a nonzero $p$th power, as is
@@ -809,8 +812,7 @@ $\Delta/T^2=UV/(TR)\ge T^{1/5}/2>1$ for $T>32$.
 So every vector found at that scale is parallel to $(U,V)$.
 This rules out that particular argument, without ruling out other
 elementary methods. For related background on the independence issue
-see H.~Pasten, \emph{Arithmetic derivatives through geometry of numbers},
-\href{https://arxiv.org/abs/2106.16165}{arXiv:2106.16165}.
+see Pasten \cite{Pasten}.
 
 \paragraph{Why relaxing the ceiling does not fix the one-layer estimate.}
 In the model $j\log T\le(\log T+\log 2)/2+2.020$, the coefficient
@@ -852,10 +854,11 @@ The mathematical arguments of the December~20, 2026 draft (Sections~2--6 and
 Appendices~A--C) were written with Grok~4.7 in a subscription chat interface,
 under the author's direction; the entire draft was AI-assisted. The records
 do not separate, step by step, which individual ideas originated with the
-model and which were supplied by the author. Afterward, the author verified
-the mathematical arguments, and the numerical and algebraic claims were
-checked by \code{scripts/verify\_paper.py} (see \emph{AI assisted
-computations}).
+model and which were supplied by the author. Afterward, the arguments underwent
+multi-model adversarial review, the key reductions were formalized in Lean~4,
+and the numerical and algebraic claims were checked by
+\code{scripts/verify\_paper.py} (see \emph{AI assisted computations}); the
+author takes full responsibility for the note.
 
 \subsection{Adversarial reviews}
 Review of the draft was carried out using GPT~Astra~6.3 via subscription chat.
@@ -870,14 +873,19 @@ whether those reviews were human-written or AI-assisted, and with which
 model, is not recorded.
 
 \subsection{AI assisted computations}
-\code{scripts/verify\_paper.py} (Python~3, standard library only) checks the
-numerical and algebraic claims of the note, including a decimal-truncation
-audit. \code{scripts/audit\_lean\_deps.py} reproduces the textual
-import-dependency counts of Section~4 for \code{openai/math} at commit
-\code{25d68c0}; it follows \code{import} statements and does not compile
-Lean. GitHub Actions runs these checks on every push.
+\code{scripts/verify\_paper.py} (Python~3, standard library only) recomputes the
+numerical and algebraic claims of the note and parses the \LaTeX\ source
+directly to check Table~3, Table~4, the Appendix~C certificate table, the
+truncated decimals marked with \code{\textbackslash ldots}, and the key printed
+integer and ceiling bounds (it does not parse arbitrary prose sentences).
+\code{scripts/audit\_lean\_deps.py} reproduces the textual import-dependency
+counts of Section~4 locally against \code{openai/math} at commit
+\code{25d68c0}; it follows \code{import} statements and does not compile Lean.
+On every push, GitHub Actions runs \code{scripts/verify\_paper.py}, the Lean
+compilation and \code{\#print axioms} gates, and the \LaTeX\ PDF build.
 Both \code{scripts/verify\_paper.py} and \code{scripts/audit\_lean\_deps.py}
-were written with Grok~4.7.
+were originally written with Grok~4.7, with the direct \LaTeX-parsing checks
+added during minor revisions on December~23, 2026.
 
 \subsection{AI statement generation}
 The one-sentence disclosure at the end of the abstract, the AI and Software
@@ -914,7 +922,7 @@ The repository contains four Lean~4.34.1 \cite{Lean4} files.
 \code{CeilingChecks.lean} and \code{ParityLemma.lean} are standalone
 (\code{import Std} only). \code{Direct74.lean} and \code{PrimeGeFive.lean}
 are compiled against \code{openai/math} at commit \code{25d68c0}, which pins
-Mathlib \code{d13f23b7}. \code{prime\_ge\_five} was drafted with Claude and
+Mathlib \code{d13f23b7}. \code{prime\_ge\_five} was drafted with Claude (model version not recorded) and
 \code{flt\_of\_G} was written with Claude Opus~5.5 in Claude Code
 \cite{ClaudeCode}, both contributed by Yanush Feshter.
 \code{Direct74.lean}, \code{CeilingChecks.lean}, and \code{ParityLemma.lean}
@@ -929,8 +937,9 @@ not prove Fermat's Last Theorem independently of the height bound.
 Repository: \url{https://github.com/ajesbenshade/flt-computer-free}.
 
 \subsection{Record keeping and token accounting}
-The repository keeps its git history (ten commits on \code{main} as of
-December~22, 2026) and five pull requests. Drafting and review sessions were
+The repository keeps its git history (twelve commits on \code{main} as of
+December~23, 2026, including the present minor-revision update) and five pull
+requests. Drafting and review sessions were
 run through subscription chat interfaces without session export logs; token
 usage and compute cost were not recorded. This is a gap in the record, not a
 claim that the work was free.
@@ -974,6 +983,12 @@ I thank Yanush Feshter (\texttt{@YaffFesh}) for independent verification of the 
 \bibitem{TW} R.~Taylor and A.~Wiles, \emph{Ring-theoretic properties of certain Hecke algebras}, Ann.\ of Math.\ (2) 141 (1995), 553--572.
 
 \bibitem{Wiles} A.~Wiles, \emph{Modular elliptic curves and Fermat's Last Theorem}, Ann.\ of Math.\ (2) 141 (1995), 443--551.
+
+\bibitem{LP} R.~Laubenbacher and D.~Pengelley, \emph{``Voici ce que j'ai trouv\'e'': Sophie Germain's grand plan to prove Fermat's Last Theorem}, Historia Math.\ 37 (2010), 641--692. \href{https://arxiv.org/abs/0801.1809}{arXiv:0801.1809}.
+
+\bibitem{Pasten} H.~Pasten, \emph{Arithmetic derivatives through geometry of numbers}, Canad.\ Math.\ Bull.\ 65 (2022), no.~4, 906--923. \href{https://arxiv.org/abs/2106.16165}{arXiv:2106.16165}.
+
+\bibitem{Ribenboim} P.~Ribenboim, \emph{13 Lectures on Fermat's Last Theorem}, Springer-Verlag, New York--Heidelberg, 1979.
 
 \bibitem{Grok} xAI, \emph{Grok} (model Grok~4.7), \url{https://grok.com}. Accessed December 23, 2026.
 

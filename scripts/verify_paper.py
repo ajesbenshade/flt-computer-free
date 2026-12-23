@@ -23,6 +23,9 @@ Reproduces and asserts every numerical and algebraic claim in:
     one-layer threshold 0.505213...)
   - Decimal audit: every decimal printed with \ldots in the paper source is a
     truncation (not a rounding) of the exact value
+  - TeX source consistency audit: directly parses paper/flt-simplification.tex to
+    verify Table 3, Table 4, the Appendix C certificate table, and key printed integer
+    and ceiling constants (Theorem 2.5, Remark 3.2, Appendix B, Appendix C)
 
 Uses only the Python 3 standard library.
 """
@@ -534,13 +537,13 @@ def verify_section_4_monotonicity() -> None:
     )
 
 
-def verify_decimal_audit() -> None:
+def verify_decimal_audit(tex_path: str | None = None) -> None:
     print("\n6. Decimal audit (decimals printed with \\ldots in paper/flt-simplification.tex are truncations)")
     import os
     import re
     from decimal import Decimal, getcontext
 
-    tex = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "paper", "flt-simplification.tex")
+    tex = tex_path or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "paper", "flt-simplification.tex")
     if not os.path.exists(tex):
         check("paper/flt-simplification.tex found for decimal audit", False, tex)
         return
@@ -717,16 +720,255 @@ def verify_appendix_c() -> None:
           f"value={v:.9f}")
     check("0.505213 is the correctly rounded value (printed with \\approx) and exceeds 1/2", round(v, 6) == 0.505213 and v > 0.5)
 
+def _clean_tex_int(s: str) -> int:
+    cleaned = s.replace("{,}", "").replace("\\,", "").replace(",", "").replace(" ", "")
+    return int(cleaned)
+
+
+def verify_tex_consistency(tex_path: str | None = None) -> None:
+    print("\n9. TeX source consistency audit (direct parsing of paper/flt-simplification.tex)")
+    import os
+    import re
+
+    tex = tex_path or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "paper", "flt-simplification.tex")
+    if not os.path.exists(tex):
+        check("paper/flt-simplification.tex found for TeX consistency audit", False, tex)
+        return
+    src = open(tex, encoding="utf-8").read()
+
+    # --- 9a. Theorem 2.5 printed comparison: 5^{10} = 9,765,625 > 8,388,608 = 2^{23} ---
+    m_thm25 = re.search(
+        r"5\^\{10\}\s*=\s*([0-9{,}\\,]+)\s*>\s*([0-9{,}\\,]+)\s*=\s*2\^\{23\}",
+        src,
+    )
+    if m_thm25:
+        lhs_int = _clean_tex_int(m_thm25.group(1))
+        rhs_int = _clean_tex_int(m_thm25.group(2))
+        check(
+            "TeX Theorem 2.5: printed 5^{10} and 2^{23} values match exact integers",
+            lhs_int == 5**10 and rhs_int == 2**23 and lhs_int > rhs_int,
+            f"5^10={lhs_int:,}, 2^23={rhs_int:,}",
+        )
+    else:
+        check("TeX Theorem 2.5: 5^{10} = ... > ... = 2^{23} found", False)
+
+    # --- 9b. Remark 3.2 printed bounds: 2^{36}, 147^5, 148^5, and z <= 147 ---
+    m_rem32 = re.search(
+        r"2\^\{36\}\s*=\s*([0-9{,}\\,]+).*?147\^5\s*=\s*([0-9{,}\\,]+).*?148\^5\s*=\s*([0-9{,}\\,]+).*?gives\s*\$z\\le\s*([0-9{,}\\,]+)\$",
+        src,
+        re.S,
+    )
+    if m_rem32:
+        v_236 = _clean_tex_int(m_rem32.group(1))
+        v_147 = _clean_tex_int(m_rem32.group(2))
+        v_148 = _clean_tex_int(m_rem32.group(3))
+        z_cap = _clean_tex_int(m_rem32.group(4))
+        check(
+            "TeX Remark 3.2: printed 2^{36}, 147^5, 148^5 and z <= 147 match exact values",
+            v_236 == 2**36
+            and v_147 == 147**5
+            and v_148 == 148**5
+            and z_cap**5 < 2**36 < (z_cap + 1) ** 5,
+            f"2^36={v_236:,}, z_cap={z_cap}",
+        )
+    else:
+        check("TeX Remark 3.2: 2^{36}, 147^5, 148^5, z <= N found", False)
+
+    # --- 9c. Table 3 (tab:fiber): parse every row and verify all 6 numeric columns + last column ---
+    m_tab3 = re.search(
+        r"\\begin\{tabular\}\{@\{\}rrrrrrl@\{\}\}(.*?)\\end\{tabular\}(.*?)\\label\{tab:fiber\}",
+        src,
+        re.S,
+    )
+    if m_tab3:
+        body3, cap3 = m_tab3.group(1), m_tab3.group(2)
+        q = 21.0 / 8.0
+        expense = 2.020
+        cap = 5.0 / 6.0
+
+        def _unit_gain(M: float | None, s_true: bool) -> float:
+            d = 1.0 if M is None else (M - 1.0) / M
+            sigma = 0.0 if s_true else 0.5 * math.log(2.0)
+            return 2.0 * (math.exp(-sigma / 2.0) * math.sqrt(q) * math.sqrt(d * (2.0 - d)) - 1.0) / (q - 1.0)
+
+        rows3 = []
+        for raw_line in body3.splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("\\") and not line.startswith("$"):
+                if not line.startswith("$\\infty$"):
+                    continue
+            if "&" not in line or "\\mathrm{unitGain}" in line:
+                continue
+            cols = [c.strip().rstrip("\\").strip() for c in line.split("&")]
+            if len(cols) != 7:
+                continue
+            rows3.append(cols)
+
+        check("TeX Table 3: parsed all 6 data rows", len(rows3) == 6, f"rows={len(rows3)}")
+        expected_Ms: list[int | None] = [4, 5, 7, 11, 37, None]
+        for idx, cols in enumerate(rows3):
+            m_str = cols[0].strip("$").strip()
+            M_val: int | None = None if m_str == "\\infty" else int(m_str)
+            ut_str = cols[1].strip("$").strip()
+            uf_str = cols[2].strip("$").strip()
+            j_str = cols[3].strip("$").strip()
+            jm_str = cols[4].strip("$").strip()
+            beta_str = cols[5].strip("$").strip()
+            last_col = cols[6]
+
+            d = 1.0 if M_val is None else (M_val - 1.0) / M_val
+            ut = _unit_gain(M_val, True)
+            uf = _unit_gain(M_val, False)
+            j_M = min(cap * d, 0.5 * (ut + uf))
+            beta_exact = (0.5 + expense / math.log(2.0)) / (j_M - 0.5)
+            beta_up = math.ceil(beta_exact * 100.0) / 100.0
+
+            ok_row = (
+                (idx < len(expected_Ms) and M_val == expected_Ms[idx])
+                and ut_str == f"{ut:.6f}"
+                and uf_str == f"{uf:.6f}"
+                and j_str == f"{j_M:.6f}"
+                and jm_str == f"{j_M - 0.5:.6f}"
+                and beta_str == f"{beta_up:.2f}"
+            )
+            if M_val is None:
+                ok_row = ok_row and ("---" in last_col)
+            elif M_val == 37:
+                ok_row = ok_row and ("z<2" in last_col) and (math.floor(2.0 ** (beta_up / 37)) == 1)
+            else:
+                m_last = re.search(r"z\\le\s*([0-9{,}\\,]+)\$\s*for exponent\s*\$(\d+)\$", last_col)
+                if m_last:
+                    printed_z = _clean_tex_int(m_last.group(1))
+                    printed_p = int(m_last.group(2))
+                    ok_row = ok_row and (printed_z == math.floor(2.0 ** (beta_up / printed_p)))
+                else:
+                    ok_row = False
+
+            check(
+                f"TeX Table 3 row M = {'inf' if M_val is None else M_val} matches recomputed values",
+                ok_row,
+                f"j={j_str}, beta={beta_str}, last={last_col}",
+            )
+
+        m_cap_74 = re.search(r"\\lfloor\s*2\^\{74/5\}\\rfloor\s*=\s*([0-9{,}\\,]+)", cap3)
+        if m_cap_74:
+            v74 = _clean_tex_int(m_cap_74.group(1))
+            check(
+                "TeX Table 3 caption: floor(2^{74/5}) matches printed value",
+                v74 == math.floor(2.0 ** (74.0 / 5.0)),
+                f"printed={v74:,}",
+            )
+        else:
+            check("TeX Table 3 caption: floor(2^{74/5}) found", False)
+    else:
+        check("TeX Table 3 (tab:fiber) found", False)
+
+    # --- 9d. Table 4 (tab:onelayer): verify printed suprema and thresholds ---
+    m_tab4 = re.search(
+        r"\\begin\{tabular\}\{llcc\}(.*?)\\end\{tabular\}.*?\\label\{tab:onelayer\}",
+        src,
+        re.S,
+    )
+    if m_tab4:
+        body4 = m_tab4.group(1)
+        expected_tab4 = [
+            ("Fiber.three", "0.63397\\ldots", "$2/3$"),
+            ("Fiber.four", "$1/2$", "$1/2$"),
+            ("Fiber.six", "0.32079\\ldots", "$1/3$"),
+            ("Cover $X$", "0.08019\\ldots", "$1/12$"),
+        ]
+        for label4, sup_tok, thr_tok in expected_tab4:
+            ok4 = (label4 in body4) and (sup_tok in body4) and (thr_tok in body4)
+            check(f"TeX Table 4 row ({label4}) printed supremum and threshold present", ok4, f"{sup_tok}, {thr_tok}")
+    else:
+        check("TeX Table 4 (tab:onelayer) found", False)
+
+    # --- 9e. Appendix B printed bounds ---
+    m_appb5 = re.search(r"\\paragraph\{Exponent five\.\}.*?Here \$z\\le\s*([0-9{,}\\,]+)\$.*?2z\\le\s*([0-9{,}\\,]+)", src, re.S)
+    if m_appb5:
+        z5 = _clean_tex_int(m_appb5.group(1))
+        two_z5 = _clean_tex_int(m_appb5.group(2))
+        check(
+            "TeX Appendix B (p=5): printed z <= 28526 and 2z <= 57052 match 2^74 bound",
+            z5**5 < 2**74 < (z5 + 1) ** 5 and two_z5 == 2 * z5,
+            f"z5={z5}, 2z5={two_z5}",
+        )
+    else:
+        check("TeX Appendix B (p=5) bounds found", False)
+
+    m_appb7 = re.search(
+        r"\\paragraph\{Exponent seven\.\}.*?Here \$z\\le\s*([0-9{,}\\,]+)\$.*?x\+y<([0-9{,}\\,]+).*?2z=1\+128\+2187=([0-9{,}\\,]+)",
+        src,
+        re.S,
+    )
+    if m_appb7:
+        z7 = _clean_tex_int(m_appb7.group(1))
+        two_z7 = _clean_tex_int(m_appb7.group(2))
+        sum7 = _clean_tex_int(m_appb7.group(3))
+        check(
+            "TeX Appendix B (p=7): printed z <= 1521, 2z = 3042, and 1+128+2187 = 2316 match",
+            z7**7 < 2**74 < (z7 + 1) ** 7 and two_z7 == 2 * z7 and sum7 == 1 + 2**7 + 3**7,
+            f"z7={z7}, 2z7={two_z7}, sum={sum7}",
+        )
+    else:
+        check("TeX Appendix B (p=7) bounds found", False)
+
+    # --- 9f. Appendix C printed 5^9 * 11^5, certificate table, and 0.505213 ---
+    m_c_prod = re.search(r"5\^9\s*11\^5\s*=\s*([0-9{,}\\,]+)\s*>\s*2\^\{38\}", src)
+    if m_c_prod:
+        prod_val = _clean_tex_int(m_c_prod.group(1))
+        check(
+            "TeX Appendix C: printed 5^9 * 11^5 matches exact value",
+            prod_val == 5**9 * 11**5 and prod_val > 2**38,
+            f"printed={prod_val:,}",
+        )
+    else:
+        check("TeX Appendix C: 5^9 11^5 = ... > 2^{38} found", False)
+
+    m_c_arr = re.search(r"\\begin\{array\}\{rrr\|rr\}(.*?)\\end\{array\}", src, re.S)
+    if m_c_arr:
+        c_rows = re.findall(r"(\d+)\s*&\s*(\d+)\s*&\s*(\d+)\s*&\s*(\d+)\s*&\s*(\d+)", m_c_arr.group(1))
+        check("TeX Appendix C certificate table: parsed all 6 rows", len(c_rows) == 6, f"rows={len(c_rows)}")
+        all_c_ok = True
+        for ps, qs, ds, s2s, zcs in c_rows:
+            p_i, q_i, d_i, s2_i, zc_i = int(ps), int(qs), int(ds), int(s2s), int(zcs)
+            S = _powers(p_i, q_i)
+            zeros = sum(1 for e in S for f in S if _P(p_i, d_i, e, f) % q_i == 0)
+            row_ok = second_test(p_i, q_i, d_i) and len(S) ** 2 == s2_i and zeros == zc_i == 0
+            all_c_ok = all_c_ok and row_ok
+        check("TeX Appendix C certificate table: every printed (p, q, d, |S|^2, zeros) row verified", all_c_ok)
+    else:
+        check("TeX Appendix C certificate table found", False)
+
+    m_c_thr = re.search(r"j\\ge\s*1/2\+\(1/2\+2\.020/\\log 2\)/655\\approx\s*([0-9.]+)", src)
+    if m_c_thr:
+        v_thr = 0.5 + (0.5 + 2.020 / math.log(2.0)) / 655
+        check(
+            "TeX Appendix C: printed one-layer threshold 0.505213 matches recomputed value",
+            m_c_thr.group(1) == f"{round(v_thr, 6):.6f}",
+            f"printed={m_c_thr.group(1)}, exact={v_thr:.9f}",
+        )
+    else:
+        check("TeX Appendix C: one-layer threshold found", False)
+
+
 def main() -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Verify numerical, algebraic, and TeX-consistency claims in flt-simplification.tex.")
+    parser.add_argument("--tex", default=None, help="Optional path to flt-simplification.tex (defaults to ../paper/flt-simplification.tex)")
+    args = parser.parse_args()
+
     verify_theorem_2_5()
     verify_section_3()
     verify_table_3()
     verify_section_5()
     verify_section_4_monotonicity()
     verify_independent_parameters()
-    verify_decimal_audit()
+    verify_decimal_audit(args.tex)
     verify_appendix_b()
     verify_appendix_c()
+    verify_tex_consistency(args.tex)
     print()
     if FAILURES == 0:
         print("ALL CHECKS PASSED.")
