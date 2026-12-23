@@ -39,6 +39,12 @@
 \begin{abstract}
 Assuming the height bound of Theorem~1.2 in OpenAI's \emph{Beal's conjecture and primes of order three}, we give a computer-free deduction of Fermat's Last Theorem. For a primitive solution of exponent $n\ge 4$, the height bound specializes to $z^n<2^{42}$. An elementary parity argument gives $z>2^{p-1}$ for odd prime exponents $p$, excluding every $p\ge 7$. The remaining exponent $p=5$ is excluded by reduction modulo $25$, elementary valuations, and convexity. Together with the classical descents for exponents $3$ and $4$, this completes the deduction without finite enumeration. We also derive a refined bound $z^n<2^{36}$ from the preprint's degree-$12$ cover alone, compare the preprint with its Lean~4 formalization, and determine the exact one-layer gain suprema in a common-interval model for four covers. Three fall strictly below their required thresholds, while the fourth approaches its threshold without attaining it.
 
+AI tools were used in preparing this note: the draft and its exposition were
+written with Grok~4.7 and reviewed with GPT~Astra~6.3 in subscription chat
+sessions, and Lean formalization and repository maintenance used Claude~Opus~5.5
+in Claude Code and Cursor Agent; the author is responsible for every statement
+and proof.
+
 \medskip
 \noindent\textit{2020 Mathematics Subject Classification.} Primary 11D41; Secondary 11D61, 68V20.
 
@@ -67,6 +73,39 @@ The purpose of this note is expository. We isolate what the results of \cite{OAI
 \[
 P(T)=\prod_{\substack{p\ge 5\\ \vp{p}(T)=3}} p .
 \]
+\subsection{AI and Software Discussion}
+\label{sec:ai}
+
+AI tools assisted with the drafting, review, exposition, computations, and
+formalization of this note; the details are given in
+Appendix~\ref{app:ai-methods}. The December~20, 2026 draft, including its
+mathematical arguments and exposition, was written with Grok~4.7 \cite{Grok}
+in a subscription chat interface, orchestrated through Grok Bot, and reviewed
+with GPT~Astra~6.3 \cite{ChatGPT} in a subscription chat interface; the entire
+draft was AI-assisted under the author's direction, and exploratory Gemini
+passes \cite{Gemini} on the same day were inconsequential and not relied upon.
+In the companion repository, the Python verification scripts and the Lean
+files \code{Direct74.lean}, \code{CeilingChecks.lean}, and
+\code{ParityLemma.lean} were written with Grok~4.7, while the Lean theorems
+\code{prime\_ge\_five} and \code{flt\_of\_G}, contributed by Yanush Feshter,
+were drafted with Claude and written with Claude Opus~5.5 in Claude
+Code~\cite{ClaudeCode}; both were checked by compilation and an axiom gate.
+Repository changes made through pull requests on December~21--22, 2026 carry
+Cursor Agent \cite{Cursor} as co-author (pull requests \#1--\#4) or Claude
+Opus~5.5 as co-author (pull request \#5, the correction of the Section~5
+unit-gain identity). The ``fourth'' and ``fifth referee reviews'' applied in
+commits \texttt{b4b0d5e} and \texttt{d23a511} were supplied by Yanush Feshter;
+whether they were human-written or AI-assisted, and with which model, is not
+recorded. This discussion and Appendix~\ref{app:ai-methods} were drafted on
+December~23, 2026 by Grok Bot following Taylor Dupuy's AI usage guide and the
+skills \texttt{write-materials-and-methods} and \texttt{latex-ai-statement} of
+\code{tdupu/agent-skills-public} \cite{DupuySkills}, from the repository
+history and the author's confirmations; the author takes full responsibility
+for their content. The models named here record the origin of text and code;
+they are neither authors nor mathematical authorities. I verified the
+mathematical arguments and the contents of this note, and I take full
+responsibility for them.
+
 \section{Computer-free deduction of Fermat's Last Theorem}
 \label{sec:endgame}
 
@@ -780,6 +819,121 @@ Even the relaxed target $T\le2^{655}$ requires
 $j\ge1/2+(1/2+2.020/\log 2)/655\approx0.505213$ for this calculation.
 The common-interval degree-four supremum $1/2$ still falls short.
 
+\section{AI Methods}
+\label{app:ai-methods}
+
+Starting material. The note analyzes OpenAI's preprint \emph{Beal's
+conjecture and primes of order three} (December~14, 2026) \cite{OAI}, its
+companion papers \cite{OAI31,OAI33}, and its Lean~4 formalization
+\cite{OAIlean} at commit \code{25d68c0}. Every upper height bound used in the
+note depends on those results. These sources are releases of OpenAI; the
+arguments of this note that build on them were drafted with AI assistance,
+as described below.
+
+\subsection{Typesetting}
+The note is written in \LaTeX{} and compiled with \code{pdflatex}. A GitHub
+Actions job compiles the source, fails on \LaTeX{} errors or undefined
+references or citations, builds an arXiv source bundle containing only
+\code{flt-simplification.tex}, and recompiles that bundle from scratch.
+
+\subsection{Agent management}
+Drafting (Grok~4.7 \cite{Grok}, orchestrated through Grok Bot) and review
+(GPT~Astra~6.3 \cite{ChatGPT}) were conducted in subscription chat interfaces.
+Repository maintenance and Lean verification used coding agents: Cursor
+Agent \cite{Cursor} for pull requests \#1--\#4, and Claude Opus~5.5 in Claude
+Code \cite{ClaudeCode} for pull request \#5 and Yanush Feshter's Lean
+contributions. No standing instruction files or agent skills used during the
+original drafting and review sessions are recorded. The disclosure in
+Section~\ref{sec:ai} and in this appendix was prepared with the skills named
+under \emph{AI statement generation} below.
+
+\subsection{Natural language proofs}
+The mathematical arguments of the December~20, 2026 draft (Sections~2--6 and
+Appendices~A--C) were written with Grok~4.7 in a subscription chat interface,
+under the author's direction; the entire draft was AI-assisted. The records
+do not separate, step by step, which individual ideas originated with the
+model and which were supplied by the author. Afterward, the author verified
+the mathematical arguments, and the numerical and algebraic claims were
+checked by \code{scripts/verify\_paper.py} (see \emph{AI assisted
+computations}).
+
+\subsection{Adversarial reviews}
+Review of the draft was carried out using GPT~Astra~6.3 via subscription chat.
+Working files from December~20, 2026 record two exploratory passes by
+\code{gemini-4-hydrogen-xhigh} \cite{Gemini}, an attack pass on the
+elementary-proof bottleneck and an adversarial referee pass auditing the
+first; these passes were inconsequential and were not relied upon in the
+note. The repository commits ``Apply fourth referee review''
+(\texttt{b4b0d5e}) and ``Apply fifth referee review'' (\texttt{d23a511}), both
+on December~20, 2026, applied referee reviews supplied by Yanush Feshter;
+whether those reviews were human-written or AI-assisted, and with which
+model, is not recorded.
+
+\subsection{AI assisted computations}
+\code{scripts/verify\_paper.py} (Python~3, standard library only) checks the
+numerical and algebraic claims of the note, including a decimal-truncation
+audit. \code{scripts/audit\_lean\_deps.py} reproduces the textual
+import-dependency counts of Section~4 for \code{openai/math} at commit
+\code{25d68c0}; it follows \code{import} statements and does not compile
+Lean. GitHub Actions runs these checks on every push.
+Both \code{scripts/verify\_paper.py} and \code{scripts/audit\_lean\_deps.py}
+were written with Grok~4.7.
+
+\subsection{AI statement generation}
+The one-sentence disclosure at the end of the abstract, the AI and Software
+Discussion (Section~\ref{sec:ai}), and this appendix were drafted on
+December~23, 2026 by Grok Bot, following Taylor Dupuy's AI usage guide
+(\emph{Dupuy-AI-Guide-2026}, Section~7 and Appendices~C--D) and the skills
+\texttt{write-materials-and-methods} and \texttt{latex-ai-statement} in
+\code{tdupu/agent-skills-public} \cite{DupuySkills}, which were consulted and
+applied to fix the layout. The facts were taken from the repository history
+(commits and pull requests \#1--\#5) and from confirmations supplied by the
+author. The author takes full responsibility for the content of this
+statement.
+
+\subsection{Proofreading and adversarial review}
+Pull request \#5, co-authored by Claude Opus~5.5 in Claude Code
+\cite{ClaudeCode}, corrected the Section~5 statement of Lean's unit-gain
+identity and added a record of upstream commit drift in the dependency
+audit; it states that the one-layer suprema and their conclusion are
+unchanged. The reviews described under \emph{Adversarial reviews} also led to
+revisions of the text, including the truncated decimals, the introduction,
+and the abstract. No other AI proofreading passes are recorded. Yanush
+Feshter independently verified the repository and the Lean proofs (see
+Acknowledgments).
+
+\subsection{Literature review}
+The references of this note were located and checked with AI assistance:
+Grok~4.7 and Grok Bot web search, together with checks of the repository
+\code{openai/math} and OpenAI's preprints. No separate, exhaustive search for
+earlier sources of AI-originated ideas was conducted beyond verifying the
+references cited in this note.
+
+\subsection{Formalization}
+The repository contains four Lean~4.34.1 \cite{Lean4} files.
+\code{CeilingChecks.lean} and \code{ParityLemma.lean} are standalone
+(\code{import Std} only). \code{Direct74.lean} and \code{PrimeGeFive.lean}
+are compiled against \code{openai/math} at commit \code{25d68c0}, which pins
+Mathlib \code{d13f23b7}. \code{prime\_ge\_five} was drafted with Claude and
+\code{flt\_of\_G} was written with Claude Opus~5.5 in Claude Code
+\cite{ClaudeCode}, both contributed by Yanush Feshter.
+\code{Direct74.lean}, \code{CeilingChecks.lean}, and \code{ParityLemma.lean}
+were written with Grok~4.7. A GitHub Actions gate,
+\code{scripts/check\_lean\_axioms.py}, checks the \code{\#print axioms}
+output of every main theorem and fails if any depends on an axiom outside
+\code{propext}, \code{Classical.choice}, and \code{Quot.sound}; the sources
+must contain no \code{sorry}, \code{admit}, or \code{native\_decide}. These
+checks confirm compilation and axiom use only; \code{flt\_of\_G} proves
+$G\implies$ Fermat's Last Theorem conditionally on $G$, and the note does
+not prove Fermat's Last Theorem independently of the height bound.
+Repository: \url{https://github.com/ajesbenshade/flt-computer-free}.
+
+\subsection{Record keeping and token accounting}
+The repository keeps its git history (ten commits on \code{main} as of
+December~22, 2026) and five pull requests. Drafting and review sessions were
+run through subscription chat interfaces without session export logs; token
+usage and compute cost were not recorded. This is a gap in the record, not a
+claim that the work was free.
 \section*{Reproducibility and Lean formalization}
 \label{sec:repro}
 
@@ -799,10 +953,6 @@ GitHub Actions runs a \code{\#print axioms} CI gate implemented by \code{scripts
 \section*{Acknowledgments}
 
 I thank Yanush Feshter (\texttt{@YaffFesh}) for independent verification of the repository and the Lean proofs, for suggesting the parity-lemma formalization and the \code{\#print axioms} CI gate, and for contributing \code{prime\_ge\_five} and \code{flt\_of\_G} in \code{lean/PrimeGeFive.lean}.
-
-\section*{Use of AI tools}
-
-AI tools, including OpenAI/ChatGPT and Claude, together with Lean~4 formal verification, were used for drafting, exposition, and formalization assistance. No AI tool is listed as an author. I verified the mathematical arguments and the contents of this note, and I take full responsibility for them.
 
 \begin{thebibliography}{99}
 \raggedright
@@ -824,6 +974,20 @@ AI tools, including OpenAI/ChatGPT and Claude, together with Lean~4 formal verif
 \bibitem{TW} R.~Taylor and A.~Wiles, \emph{Ring-theoretic properties of certain Hecke algebras}, Ann.\ of Math.\ (2) 141 (1995), 553--572.
 
 \bibitem{Wiles} A.~Wiles, \emph{Modular elliptic curves and Fermat's Last Theorem}, Ann.\ of Math.\ (2) 141 (1995), 443--551.
+
+\bibitem{Grok} xAI, \emph{Grok} (model Grok~4.7), \url{https://grok.com}. Accessed December 23, 2026.
+
+\bibitem{ChatGPT} OpenAI, \emph{ChatGPT}, \url{https://chatgpt.com}. Accessed December 23, 2026.
+
+\bibitem{Gemini} Google, \emph{Gemini}, \url{https://gemini.google.com}. Accessed December 23, 2026.
+
+\bibitem{ClaudeCode} Anthropic, \emph{Claude Code}, \url{https://claude.com/claude-code}. Accessed December 23, 2026.
+
+\bibitem{Cursor} Anysphere, \emph{Cursor}, \url{https://cursor.com}. Accessed December 23, 2026.
+
+\bibitem{Lean4} L.~de Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in: A.~Platzer and G.~Sutcliffe (eds.), Automated Deduction -- CADE 28, Lecture Notes in Computer Science 12699, Springer, 2021.
+
+\bibitem{DupuySkills} T.~Dupuy, \emph{agent-skills-public}, skills \texttt{write-materials-and-methods} and \texttt{latex-ai-statement}, commit \code{4e4fa0c}. \url{https://github.com/tdupu/agent-skills-public}. Accessed December 23, 2026.
 
 \end{thebibliography}
 
