@@ -109,7 +109,13 @@ and Python verification.
 \section{Computer-free deduction of Fermat's Last Theorem}
 \label{sec:endgame}
 
-We recall the relevant statement.
+We recall the relevant statement, after fixing the notation it uses, following \cite[\S1.1]{OAI}.
+
+A nonzero integer is \emph{$r$-full} if every prime dividing it occurs to order at least $r$; thus a \emph{$3$-full} integer is one in which every prime divisor occurs to the third power or higher. A sum $T_1+T_2+T_3=0$ is a \emph{primitive sum} if its three terms $T_1$, $T_2$, $T_3$ are pairwise coprime nonzero integers; we write $T_i$ for these terms, with $1\le i\le 3$. For a prime $p$ and a nonzero integer $T$, the \emph{order} of $p$ in $T$ is $\vp{p}(T)$, the exponent of $p$ in the prime factorization of $|T|$, and a \emph{prime of order three} in $T$ is a prime $p$ with $\vp{p}(T)=3$. The quantity $P(T)$ defined in Section~\ref{sec:intro} is the product of the primes $p\ge 5$ of order three in $T$. Finally, for a primitive sum we put
+\[
+M=\max_{1\le i\le 3}|T_i|.
+\]
+In the first inequality below, $i$ and $j$ range over $\{1,2,3\}$ with $i\ne j$, and ``these terms'' in the last sentence are $T_1$, $T_2$ and $T_3$.
 
 \begin{quote}
 \textbf{Theorem 1.2 of \cite{OAI} (Primes of order three).} \emph{In every primitive sum of $3$-full integers,
@@ -119,7 +125,7 @@ M&<2^{42}\,P(T_1T_2T_3)^{17550000/4362877}.
 \end{align*}
 If in at least two of these terms every prime divisor other than $3$ occurs to order at least four, then $M<2^{57}$.}
 \end{quote}
-Here $M=\max_i|T_i|$. In \S2.5 of \cite{OAI}, FLT for $n\ge 4$ is deduced from the bound $M<2^{57}$ and the finite computation of Lemma~2.1.
+In \S2.5 of \cite{OAI}, FLT for $n\ge 4$ is deduced from the bound $M<2^{57}$ and the finite computation of Lemma~2.1.
 
 \subsection{Reduction}
 \label{subsec:reduction}
