@@ -7,6 +7,10 @@
 - Paper (PDF): [paper/flt-simplification.pdf](paper/flt-simplification.pdf)
 - LaTeX source: [paper/flt-simplification.tex](paper/flt-simplification.tex)
 
+## The core argument
+
+Theorem 1.2 of OpenAI's preprint gives $z^p < 2^{42}$ for a primitive solution of $x^p + y^p = z^p$ with prime exponent $p \ge 5$, and a four-line parity argument gives $z > 2^{p-1}$. Combining them forces $p(p-1) < 42$, which excludes every prime $p \ge 7$ in one line (since $7 \cdot 6 = 42$) and leaves only $p = 5$, which is settled by the fifth-power residues modulo 25, elementary valuations, and convexity.
+
 ## What the paper does
 
 Assuming the height bound of Theorem 1.2 in OpenAI's preprint *Beal's conjecture and primes of
@@ -267,7 +271,7 @@ are compiled against `openai/math`.
 ## Rebuild the PDF
 
 Requires a TeX distribution with `pdflatex` (packages: geometry, amsmath, amssymb, amsthm,
-mathtools, booktabs, array, microtype, enumitem, hyperref).
+mathtools, booktabs, array, microtype, enumitem, xcolor, hyperref).
 
 ```bash
 cd paper

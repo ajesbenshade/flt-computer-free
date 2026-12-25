@@ -6,12 +6,12 @@
 \usepackage{booktabs,array}
 \usepackage{microtype}
 \usepackage{enumitem}
+\usepackage{xcolor}
 \PassOptionsToPackage{hyphens,obeyspaces}{url}
-\usepackage[hidelinks]{hyperref}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=green!45!black,urlcolor=blue!55!black]{hyperref}
 \hypersetup{
   pdftitle={A Computer-Free Deduction of Fermat's Last Theorem from a Height Bound for Full Integers},
   pdfauthor={Aaron Esbenshade},
-  hidelinks
 }
 \DeclareUrlCommand\codeurl{\urlstyle{tt}\def\UrlBreaks{\do\.\do\/}\def\UrlBigBreaks{\do\/}}
 \DeclareRobustCommand{\code}[1]{\codeurl{#1}}
@@ -73,41 +73,16 @@ The purpose of this note is expository. We isolate what the results of \cite{OAI
 \[
 P(T)=\prod_{\substack{p\ge 5\\ \vp{p}(T)=3}} p .
 \]
-\subsection{AI and Software Discussion}
-\label{sec:ai}
 
-AI tools assisted with the drafting, review, exposition, computations, and
-formalization of this note; the details are given in
-Appendix~\ref{app:ai-methods}. The December~20, 2026 draft, including its
-mathematical arguments and exposition, was written with Grok~4.7 \cite{Grok}
-in a subscription chat interface, orchestrated through Grok Bot, and reviewed
-with GPT~Astra~6.3 \cite{ChatGPT} in a subscription chat interface; the entire
-draft was AI-assisted under the author's direction, and exploratory Gemini
-passes \cite{Gemini} on the same day were inconsequential and not relied upon.
-In the companion repository, the Python verification scripts and the Lean
-files \code{Direct74.lean}, \code{CeilingChecks.lean}, and
-\code{ParityLemma.lean} were written with Grok~4.7, while the Lean theorems
-\code{prime\_ge\_five} and \code{flt\_of\_G}, contributed by Yanush Feshter,
-were drafted with Claude (model version not recorded) and written with Claude Opus~5.5 in Claude
-Code~\cite{ClaudeCode}; both were checked by compilation and an axiom gate.
-Repository changes made through pull requests on December~21--22, 2026 carry
-Cursor Agent \cite{Cursor} as co-author (pull requests \#1--\#4) or Claude
-Opus~5.5 as co-author (pull request \#5, the correction of the Section~5
-unit-gain identity). The ``fourth'' and ``fifth referee reviews'' applied in
-commits \texttt{b4b0d5e} and \texttt{d23a511} were supplied by Yanush Feshter;
-whether they were human-written or AI-assisted, and with which model, is not
-recorded. This discussion and Appendix~\ref{app:ai-methods} were drafted on
-December~23, 2026 by Grok Bot following Taylor Dupuy's AI usage guide and the
-skills \texttt{write-materials-and-methods} and \texttt{latex-ai-statement} of
-\code{tdupu/agent-skills-public} \cite{DupuySkills}, from the repository
-history and the author's confirmations. The models named here record the origin
-of text and code; they are neither authors nor mathematical authorities. The
-author takes full responsibility for the mathematical arguments and contents of
-this note, which underwent multi-model adversarial review together with Lean~4
-and Python verification.
+The use of AI tools and software in preparing this note is disclosed in Appendix~\ref{app:ai-methods}.
+
+\paragraph{How to read this paper.}
+Section~\ref{sec:endgame} is self-contained elementary number theory once Theorem~1.2 of \cite{OAI} is accepted as a black box, and so are Appendices~\ref{app:direct74} and~\ref{app:threshold}, which likewise use only an upper height bound as input. Sections~\ref{sec:refined}--\ref{sec:obstructions}, by contrast, analyse the internal machinery of \cite{OAI} and of \code{openai/math} and assume some familiarity with those sources; the notation they import is collected and defined where it first appears.
 
 \section{Computer-free deduction of Fermat's Last Theorem}
 \label{sec:endgame}
+
+In plain terms, the argument of this section is short: Theorem~1.2 of \cite{OAI} forces $z^p<2^{42}$ for a primitive solution of prime exponent $p\ge 5$, while a four-line parity argument forces $z>2^{p-1}$, and together these give $p(p-1)<42$, which excludes every prime $p\ge 7$ at once (since $7\cdot 6=42$) and leaves only $p=5$.
 
 We recall the relevant statement, after fixing the notation it uses, following \cite[\S1.1]{OAI}.
 
@@ -231,6 +206,13 @@ The case $p=5$ was settled by Dirichlet and Legendre in 1825; the argument above
 
 The bound of Proposition~\ref{prop:42} can be sharpened by returning to the estimates of \cite{OAI} on its degree-$12$ cover $X$, without using the cover $D$.
 
+\paragraph{Imported notation from \cite{OAI}.}
+The estimates quoted below come from Sections~3, 4, 6 and~7 of \cite{OAI}, whose notation we recall here. Write $A=B+C$ for a primitive sum, with normalized magnitudes $(a,b,c)=(|A|,|B|,|C|)/M$, and for any one term $T$ put $a_T=|T|/M$; to measure $T$ on the cover $X$ one takes $A=\pm T$, so that $B$ and $C$ are the other two terms, and $BC$ denotes their product. For a nonzero integer $T$, \cite[\S7.2]{OAI} sets $\sigma(T)=3\log P(T)$, the sum of $3\log p$ over the primes $p\ge 5$ of order three in $T$, and pairwise coprimality gives $\Sigma=\sigma(T_1T_2T_3)=\sum_i\sigma(T_i)$. Before Equation~(3.5), \cite{OAI} puts $s=b+c$, $q=2(\sqrt b+\sqrt c)$ and $x_\pm=s\pm\sqrt{s^2-a^2}$, and defines $Z_Q(y)$, for $Q>0$ and $y\ge 0$, to be the unique positive root of $Z^3=3yZ+Q$; the archimedean term of the cover $X$ is then
+\[
+R_X^*(a,b,c)=\tfrac14\sum_{\pm}\log Z_q\bigl(x_\pm^{1/3}\bigr).
+\]
+In \S7.1, $G_4=G(4)=0.10729$ and $\Delta=G_4-\tfrac1{12}$, while \S7.2 sets $G_3=G(3)=0.10009$, $d=G_4-G_3=0.00720$ and $z=1/24$; in Equation~(7.2) we write the last coefficient as $\zeta$ (written $z$ in \cite{OAI}, renamed here to avoid collision with the Fermat variable $z$). The constant $C_X$ of Lemma~7.1 collects the remaining local contributions on $X$: one may take $C_X=0.31050-0.0945\cdot\mathbf 1_{2\mid T}$, and if neither of the other two terms has order three at $2$, one may also take $C_X=0.224$. By Equation~(4.5), $\lambda_v$ is the local loss, relative to the target rate, at the places $v$, averaged over the fibre; $\lambda_2$ and $\lambda_3$ below are these losses at the places above $2$ and above $3$. Finally, $f_X=-0.31891$ is the upper bound in Equation~(4.4) for the archimedean contribution of the order profile on $X$.
+
 \begin{proposition}[Cover-$X$ refinement]
 \label{prop:36}
 Assume Lemmas~6.2, 6.5, 7.1 and 7.2 of \cite{OAI}. Let $n\ge 4$ and let $x,y,z$ be positive pairwise coprime integers with $x^n+y^n=z^n$. Then $z^n<2^{36}$.
@@ -239,7 +221,7 @@ Assume Lemmas~6.2, 6.5, 7.1 and 7.2 of \cite{OAI}. Let $n\ge 4$ and let $x,y,z$ 
 \begin{proof}
 As in the proof of Proposition~\ref{prop:42}, all three terms of $x^n+y^n-z^n=0$ are $n$-full with $n\ge 4$, so no term has a prime of order exactly three, and $\Sigma=\sigma(T)=0$. Measure the largest term $T=z^n$ on the degree-$12$ cover $X$. Then $a_T=|T|/M=1$. Write $H=\log M=\log z^n$ and $\Delta=G_4-\tfrac1{12}$ with $G_4=G(4)=0.10729$ (\S7.1 of \cite{OAI}), so $\Delta=0.0239566\ldots$. Lemma~7.1, Equation~(7.2), of \cite{OAI} gives
 \[
-\Delta H<z\Sigma-(z-d)\sigma(T)+R_X^*(a_T,b,c)+C_X-G_4\log a_T=R_X^*(1,b,c)+C_X .
+\Delta H<\zeta\Sigma-(\zeta-d)\sigma(T)+R_X^*(a_T,b,c)+C_X-G_4\log a_T=R_X^*(1,b,c)+C_X .
 \]
 Since $x^n+y^n=z^n$, the other two normalized magnitudes satisfy $b+c=1$. By the definitions before Equation~(3.5) of \cite{OAI}, this gives $x_\pm=1$ and $q=2(\sqrt b+\sqrt c)\le 2\sqrt2$. Lemma~7.2 of \cite{OAI} states that if $a_T=1$, then both roots in Equation~(3.5) are at most $Z_{2\sqrt2}(1)<2.087$, so
 \[
@@ -265,6 +247,8 @@ Theorem~\ref{thm:endgame} rests only on Proposition~\ref{prop:42}, whose sole in
 
 \section{Comparison with the Lean 4 formalization}
 \label{sec:lean}
+
+In \cite[\S3]{OAI}, a primitive sum $A=B+C$ is viewed as the point $-B/C$ of the projective line, and a \emph{cover} is an auxiliary curve over that line whose points (its \emph{fibre}) are tested for local proximity to six fixed rational target lines, called \emph{flags}; the preprint uses the degree-$6$ cover $D$, which measures $B$ and $C$ together, and the degree-$12$ cover $X$, which measures $A$. In Lean, \code{Fiber.three}, \code{Fiber.four} and \code{Fiber.six} are the three fibres of this kind used for the local estimates, of degrees $3$, $4$ and $6$ (\code{Fiber.d} in \code{Cyclic/FiberLocal.lean}), and \code{Fiber.six} plays the role of the cover $D$.
 
 \subsection{Two routes to FLT}
 
@@ -366,6 +350,8 @@ The hypothesis in Proposition~\ref{prop:fiber} is a numerical computation togeth
 Appendix~\ref{app:direct74} bypasses both custom specializations: it uses only the public bound \code{c4_lt}, $z^p<2^{74}$, from \code{Cyclic.Rational}, together with elementary arguments for $p=5$ and $p=7$. The companion file \code{lean/Direct74.lean} imports only \code{Cyclic.Rational} and so avoids the entire \code{Pair.*} sieve, leaving no \code{decide +kernel} files in the upstream Lean closure.
 \section{Analytical limitations of one-layer proximity estimates}
 \label{sec:obstructions}
+
+In \cite[\S4.1]{OAI}, the local gain at a flag is assembled from readings of the tested frequencies in one or two \emph{layers}; a \emph{one-layer proximity estimate} uses only the first reading, and the optimal one-layer profile is an interval $[1,T)$, whose right endpoint $T$ is the \emph{interval parameter}. A \emph{flag} is one of the six rational target lines, of short or long type, and it enters the gain through its height $S$; when the gains of the two flags of a cover are combined below, both are evaluated at the same, \emph{common interval parameter} $T$.
 
 The question addressed here is whether, for FLT alone, the height bound at the centre of \cite{OAI} can be replaced by an elementary estimate. We analyse the one-layer proximity estimates on the covers used for FLT.
 
@@ -829,6 +815,7 @@ The common-interval degree-four supremum $1/2$ still falls short.
 
 \section{AI Methods}
 \label{app:ai-methods}
+\label{sec:ai}
 
 Starting material. The note analyzes OpenAI's preprint \emph{Beal's
 conjecture and primes of order three} (December~14, 2026) \cite{OAI}, its
@@ -836,7 +823,7 @@ companion papers \cite{OAI31,OAI33}, and its Lean~4 formalization
 \cite{OAIlean} at commit \code{25d68c0}. Every upper height bound used in the
 note depends on those results. These sources are releases of OpenAI; the
 arguments of this note that build on them were drafted with AI assistance,
-as described below.
+as described below. The models named in this appendix record the origin of text and code; they are neither authors nor mathematical authorities.
 
 \subsection{Typesetting}
 The note is written in \LaTeX{} and compiled with \code{pdflatex}. A GitHub
@@ -852,7 +839,7 @@ Agent \cite{Cursor} for pull requests \#1--\#4, and Claude Opus~5.5 in Claude
 Code \cite{ClaudeCode} for pull request \#5 and Yanush Feshter's Lean
 contributions. No standing instruction files or agent skills used during the
 original drafting and review sessions are recorded. The disclosure in
-Section~\ref{sec:ai} and in this appendix was prepared with the skills named
+this appendix was prepared with the skills named
 under \emph{AI statement generation} below.
 
 \subsection{Natural language proofs}
@@ -894,8 +881,7 @@ were originally written with Grok~4.7, with the direct \LaTeX-parsing checks
 added during minor revisions on December~23, 2026.
 
 \subsection{AI statement generation}
-The one-sentence disclosure at the end of the abstract, the AI and Software
-Discussion (Section~\ref{sec:ai}), and this appendix were drafted on
+The one-sentence disclosure at the end of the abstract and this appendix were drafted on
 December~23, 2026 by Grok Bot, following Taylor Dupuy's AI usage guide
 (\emph{Dupuy-AI-Guide-2026}, Section~7 and Appendices~C--D) and the skills
 \texttt{write-materials-and-methods} and \texttt{latex-ai-statement} in
