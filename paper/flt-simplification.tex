@@ -56,58 +56,47 @@ and proof.
 \section{Introduction and summary of results}
 \label{sec:intro}
 
-Let $n\ge 3$ be an integer. Fermat's Last Theorem asserts that $x^n+y^n=z^n$ has no solution in nonzero integers $x,y,z$. It was first proved by Wiles \cite{Wiles}, completed by Taylor and Wiles \cite{TW}, through the modularity of semistable elliptic curves. On December 14, 2026, OpenAI released a preprint \cite{OAI} proving Beal's conjecture (Theorem~1.1 there), whose equal-exponent case is FLT, together with a Lean~4 formalization \cite{OAIlean}. The height bounds of \cite{OAI} rest on the companion papers \cite{OAI31,OAI33}.
+Let $n\ge 3$. Fermat's Last Theorem asserts that $x^n+y^n=z^n$ has no solution in nonzero integers. It was proved by Wiles \cite{Wiles}, completed by Taylor and Wiles \cite{TW}. On December 14, 2026, OpenAI released a preprint \cite{OAI} proving Beal's conjecture (Theorem~1.1 there), whose equal-exponent case is FLT, with a Lean~4 formalization \cite{OAIlean}. The height bounds of \cite{OAI} rest on \cite{OAI31,OAI33}.
 
-The purpose of this note is expository. We isolate what the results of \cite{OAI} give for FLT alone, and we record where the argument can be shortened \emph{after} the height bound has been established. Precisely, we do the following.
+This note isolates what \cite{OAI} gives for FLT, and records where the argument shortens after the height bound is granted.
 \begin{enumerate}[label=(\roman*)]
-\item In Section~\ref{sec:endgame} we show that the second inequality of Theorem~1.2 of \cite{OAI} gives $z^n<2^{42}$ for primitive solutions of $x^n+y^n=z^n$ with $n\ge 4$ (Proposition~\ref{prop:42}). We prove an elementary bound $z>2^{p-1}$ (Lemma~\ref{lem:parity}), and we deduce that, given Theorem~1.2, the remaining cases of FLT can be settled by hand (Theorem~\ref{thm:endgame}).
-\item In Section~\ref{sec:refined} we derive a refined bound $z^n<2^{36}$ from the preprint's degree-$12$ cover $X$ alone.
-\item In Section~\ref{sec:lean} we compare the route to FLT in the preprint with the route in the Lean formalization, report a dependency audit of the Lean sources, and compute the effect of specializing the degree-$4$ cover bound to exponents $M\ge 5$ (Proposition~\ref{prop:fiber}).
-\item In Section~\ref{sec:obstructions} we determine the exact one-layer gain suprema for four covers under a common-interval restriction (Proposition~\ref{prop:onelayer}). We also show that allowing independent interval parameters would exceed the required threshold on the degree-six cover (Remark~\ref{rem:commonT}). In Section~\ref{sec:problems} we state four open simplification problems.
-\item Appendix~\ref{sec:margin} collects historical observations on Fermat's margin note, keeping the citation in \cite{OAI} separate from external historiography. Appendix~\ref{app:direct74} deduces FLT for prime exponents $p\ge 5$ directly from the public Lean bound $z^p<2^{74}$, and Appendix~\ref{app:threshold} asks how weak an upper height bound would suffice to finish the proof.
+\item Section~\ref{sec:endgame}: the second inequality of Theorem~1.2 of \cite{OAI} yields $z^n<2^{42}$ for primitive solutions of exponent $n\ge 4$ (Proposition~\ref{prop:42}). Combined with $z>2^{p-1}$ (Lemma~\ref{lem:parity}), this reduces FLT to a hand computation (Theorem~\ref{thm:endgame}).
+\item Section~\ref{sec:refined}: the bound $z^n<2^{36}$ from the degree-$12$ cover $X$ alone.
+\item Section~\ref{sec:lean}: comparison of the preprint and Lean routes, a dependency audit, and specialization of the degree-$4$ cover to exponents $M\ge 5$ (Proposition~\ref{prop:fiber}).
+\item Section~\ref{sec:obstructions}: exact one-layer gain suprema for four covers with a common interval parameter (Proposition~\ref{prop:onelayer}), and the effect of independent parameters on the degree-six cover (Remark~\ref{rem:commonT}). Section~\ref{sec:problems} states four open problems.
+\item Appendix~\ref{sec:margin}: Fermat's margin note. Appendix~\ref{app:direct74}: prime exponents $p\ge 5$ from the public Lean bound $z^p<2^{74}$. Appendix~\ref{app:threshold}: how weak an upper height bound would suffice.
 \end{enumerate}
 
 \paragraph{What is not claimed.} We do not prove FLT independently of \cite{OAI}. Every upper height bound used below depends on the results of \cite{OAI} or their counterparts in the Lean development. We do not claim that the core spectral height inequality \cite[Theorem~3.3]{OAI31} admits an elementary or seventeenth-century proof, and we do not claim to know what Fermat had in mind.
 
-\paragraph{Sources and conventions.} Theorem, lemma and section numbers of the preprint refer to \cite{OAI}. Lean module names refer to \code{openai/math} at commit \code{25d68c071b4859f800ddbe07a3d51f37830104d2}. As in \cite{OAI}, a nonzero integer is \emph{$r$-full} if every prime dividing it occurs to order at least $r$; $T_1+T_2+T_3=0$ is a \emph{primitive sum} if the $T_i$ are pairwise coprime nonzero integers; and
+\paragraph{Sources.} Theorem, lemma, and section numbers of the preprint refer to \cite{OAI}. Lean module names refer to \code{openai/math} at commit \code{25d68c071b4859f800ddbe07a3d51f37830104d2}.
+
+\paragraph{Conventions.} For a prime $p$ and a nonzero integer $T$, let $\vp{p}(T)$ denote the exponent of $p$ in the prime factorization of $|T|$. We say that $T$ is \emph{$r$-full} if $\vp{p}(T)\ge r$ for every prime $p$ dividing $T$, and that $p$ has \emph{order three} in $T$ if $\vp{p}(T)=3$. For nonzero integers $T_1,T_2,T_3$, we call $T_1+T_2+T_3=0$ a \emph{primitive sum} if the $T_i$ are pairwise coprime. For a nonzero integer $T$ we write
 \[
-P(T)=\prod_{\substack{p\ge 5\\ \vp{p}(T)=3}} p .
+P(T)=\prod_{\substack{p\ge 5\\ \vp{p}(T)=3}}p.
 \]
 
 The use of AI tools and software in preparing this note is disclosed in Appendix~\ref{app:ai-methods}.
 
-\paragraph{How to read this paper.}
-Section~\ref{sec:endgame} is self-contained elementary number theory once Theorem~1.2 of \cite{OAI} is accepted as a black box, and so are Appendices~\ref{app:direct74} and~\ref{app:threshold}, which likewise use only an upper height bound as input. Sections~\ref{sec:refined}--\ref{sec:obstructions}, by contrast, analyse the internal machinery of \cite{OAI} and of \code{openai/math} and assume some familiarity with those sources; the notation they import is collected and defined where it first appears.
+\paragraph{How to read this paper.} Section~\ref{sec:endgame} and Appendices~\ref{app:direct74} and~\ref{app:threshold} are elementary once an upper height bound is granted. Sections~\ref{sec:refined}--\ref{sec:obstructions} use the estimates of \cite{OAI} and of \code{openai/math}; imported notation is defined at first use.
 
 \section{Computer-free deduction of Fermat's Last Theorem}
 \label{sec:endgame}
 
-In plain terms, the argument of this section is short: Theorem~1.2 of \cite{OAI} forces $z^p<2^{42}$ for a primitive solution of prime exponent $p\ge 5$, while a four-line parity argument forces $z>2^{p-1}$, and together these give $p(p-1)<42$, which excludes every prime $p\ge 7$ at once (since $7\cdot 6=42$) and leaves only $p=5$.
+The argument of this section is short. Theorem~1.2 of \cite{OAI} gives $z^p<2^{42}$ for a primitive solution of $x^p+y^p=z^p$ with prime exponent $p\ge 5$, and a four-line parity argument gives $z>2^{p-1}$. Combining them forces $p(p-1)<42$, so $p=5$.
 
-We recall the relevant statement, after fixing the notation it uses, following \cite[\S1.1]{OAI}.
-
-A nonzero integer is \emph{$r$-full} if every prime dividing it occurs to order at least $r$; thus a \emph{$3$-full} integer is one in which every prime divisor occurs to the third power or higher. A sum $T_1+T_2+T_3=0$ is a \emph{primitive sum} if its three terms $T_1$, $T_2$, $T_3$ are pairwise coprime nonzero integers; we write $T_i$ for these terms, with $1\le i\le 3$. For a prime $p$ and a nonzero integer $T$, the \emph{order} of $p$ in $T$ is $\vp{p}(T)$, the exponent of $p$ in the prime factorization of $|T|$, and a \emph{prime of order three} in $T$ is a prime $p$ with $\vp{p}(T)=3$. The quantity $P(T)$ defined in Section~\ref{sec:intro} is the product of the primes $p\ge 5$ of order three in $T$. Finally, for a primitive sum we put
-\[
-M=\max_{1\le i\le 3}|T_i|.
-\]
-In the first inequality below, $i$ and $j$ range over $\{1,2,3\}$ with $i\ne j$, and ``these terms'' in the last sentence are $T_1$, $T_2$ and $T_3$.
-
-\begin{quote}
-\textbf{Theorem 1.2 of \cite{OAI} (Primes of order three).} \emph{In every primitive sum of $3$-full integers,
+We restate Theorem~1.2 of \cite{OAI} as follows. Let $T_1+T_2+T_3=0$ be a primitive sum of $3$-full integers, and let $M=\max_{1\le i\le 3}|T_i|$. Then, for $i,j\in\{1,2,3\}$ with $i\ne j$,
 \begin{align*}
-M&<2^{65}\,P(T_iT_j)^{37500/5027}\qquad (i\ne j),\\
+M&<2^{65}\,P(T_iT_j)^{37500/5027},\\
 M&<2^{42}\,P(T_1T_2T_3)^{17550000/4362877}.
 \end{align*}
-If in at least two of these terms every prime divisor other than $3$ occurs to order at least four, then $M<2^{57}$.}
-\end{quote}
-In \S2.5 of \cite{OAI}, FLT for $n\ge 4$ is deduced from the bound $M<2^{57}$ and the finite computation of Lemma~2.1.
+Moreover, if $\vp{p}(T_i)\ge 4$ for every prime divisor $p\ne 3$ of $T_i$, for at least two of $T_1,T_2,T_3$, then $M<2^{57}$.
 
-\subsection{Reduction}
-\label{subsec:reduction}
-
-Suppose $x^n+y^n=z^n$ with $x,y,z$ nonzero integers and $n\ge 3$. If $n$ is odd we may move terms with negative bases to the other side; if $n$ is even we may replace each base by its absolute value. Dividing the bases by $\gcd(x,y,z)$, we obtain positive integers $x,y,z$, necessarily pairwise coprime, with $x^n+y^n=z^n$. Every integer $n\ge 3$ is divisible by $4$ or by an odd prime. Replacing $(x,y,z)$ by $(x^{n/d},y^{n/d},z^{n/d})$, where $d=4$ if $4\mid n$ and $d$ is an odd prime divisor of $n$ otherwise, we may therefore assume that $n=4$ or that $n=p$ is an odd prime. We write $0<x,y$ and $z>y\ge 1$, and note $x\ne y$: otherwise $2x^n=z^n$ would make $2$ an $n$-th power. The equation $x^n+y^n-z^n=0$ is then a primitive sum, and $z^n=\max(x^n,y^n,z^n)$.
+In \S2.5 of \cite{OAI}, FLT for $n\ge 4$ is deduced from $M<2^{57}$ and the finite computation of Lemma~2.1.
 
 \subsection{The ceiling \texorpdfstring{$z^n<2^{42}$}{z\textasciicircum n < 2\textasciicircum 42}}
+
+By rearranging terms and factoring out common primes, without loss of generality, we may assume that $x,y,z$ are positive and pairwise coprime and that $n=4$ or $n=p$ is an odd prime. Then $x^n+y^n-z^n=0$ is a primitive sum with $M=z^n$.
 
 \begin{proposition}
 \label{prop:42}
@@ -115,7 +104,7 @@ Assume Theorem~1.2 of \cite{OAI}. Let $n\ge 4$ and let $x,y,z$ be positive pairw
 \end{proposition}
 
 \begin{proof}
-The terms $T_1=x^n$, $T_2=y^n$, $T_3=-z^n$ form a primitive sum. If a prime $\ell$ divides $T_i$, then $\vp{\ell}(T_i)$ is a positive multiple of $n\ge 4$, hence at least $4$. So all three terms are $4$-full, and in particular $3$-full, and no prime occurs to order exactly $3$ in any of them. Thus $P(T_1T_2T_3)=1$ (empty product), and the second displayed inequality of Theorem~1.2 gives $M=z^n<2^{42}$.
+The terms $T_1=x^n$, $T_2=y^n$, $T_3=-z^n$ form a primitive sum of $4$-full integers: if a prime $\ell$ divides $T_i$, then $\vp{\ell}(T_i)$ is a positive multiple of $n\ge 4$. In particular they are $3$-full and $P(T_1T_2T_3)=1$, so the second inequality of Theorem~1.2 gives $M=z^n<2^{42}$.
 \end{proof}
 
 The introduction of \cite{OAI} makes the same observation for three $4$-full terms in general: ``Here $P(T_1T_2T_3)=1$, so the second bound gives $M<2^{42}$.''
@@ -134,22 +123,20 @@ For an odd prime $p$ and integers $a,b$,
 a^p-b^p=(a-b)\sum_{j=0}^{p-1}a^{p-1-j}b^{j},\qquad
 a^p+b^p=(a+b)\sum_{j=0}^{p-1}a^{p-1-j}(-b)^{j}.
 \end{equation}
-Since $x,y,z$ are pairwise coprime, at most one of them is even. They are not all odd, because then $x^p+y^p$ would be even and $z^p$ odd. Hence exactly one is even.
+Since $x,y,z$ are pairwise coprime, at most one is even. They are not all odd, since then $x^p+y^p$ would be even and $z^p$ odd. Hence exactly one is even.
 
-Suppose first that $x$ is even, so $y$ and $z$ are odd. By the first identity in \eqref{eq:factor}, $x^p=z^p-y^p=(z-y)\,\Phi$ with $\Phi=\sum_{j=0}^{p-1}z^{p-1-j}y^{j}$. Here $\Phi$ is a sum of $p$ odd terms, hence odd. Therefore $2^p\mid x^p$ gives $2^p\mid (z-y)$, so $z-y\ge 2^p$ and $z>2^p>2^{p-1}$. The case where $y$ is even is symmetric.
+If $x$ is even, then $y$ and $z$ are odd. By \eqref{eq:factor}, $x^p=z^p-y^p=(z-y)\,\Phi$ with $\Phi=\sum_{j=0}^{p-1}z^{p-1-j}y^{j}$ a sum of $p$ odd terms, hence odd. Thus $2^p\mid x^p$ gives $2^p\mid(z-y)$, so $z-y\ge 2^p$ and $z>2^p>2^{p-1}$. The case of even $y$ is symmetric.
 
-Suppose $z$ is even, so $x$ and $y$ are odd. By the second identity in \eqref{eq:factor}, $z^p=x^p+y^p=(x+y)\,\Psi$ with $\Psi=\sum_{j=0}^{p-1}x^{p-1-j}(-y)^{j}$. Again $\Psi$ is a sum of $p$ odd terms, hence odd, so $2^p\mid (x+y)$. Since $y\ge 1$, we have $x^p=z^p-y^p<z^p$, so $x<z$; similarly $y<z$. Hence $2^p\le x+y<2z$, and $z>2^{p-1}$.
+If $z$ is even, then $x$ and $y$ are odd and $z^p=x^p+y^p=(x+y)\,\Psi$ with $\Psi=\sum_{j=0}^{p-1}x^{p-1-j}(-y)^{j}$ a sum of $p$ odd terms, hence odd, so $2^p\mid(x+y)$. Since $y\ge 1$, one has $x<z$ and $y<z$, hence $2^p\le x+y<2z$ and $z>2^{p-1}$.
 \end{proof}
 
 \begin{remark}
-The bound is used only for $p\ge 5$ below; it also holds for $p=3$. It uses only the prime $2$.
+The bound is used below only for $p\ge 5$; it also holds for $p=3$, and uses only the prime $2$.
 \end{remark}
 
 \subsection{The endgame}
 
-We use two classical descents as recorded in \cite{OAI}: Lemma~2.3, ``Three nonzero cubes in $\Z$ cannot sum to zero,'' proved there by infinite descent in the Eisenstein integers, and Lemma~9.2, ``Neither $s^4+t^4$ nor $s^4-t^4$ is a nonzero square for nonzero integers $s,t$,'' for which \cite{OAI} cites Euler \cite[Theorems 1 and 2]{Euler1738} and recalls Fermat's descent \cite[Observation XLV, pp.~340--341]{Fermat}.
-
-We also use the following standard fact; we include a proof for completeness.
+We use two classical descents as recorded in \cite{OAI}: Lemma~2.3, ``Three nonzero cubes in $\Z$ cannot sum to zero,'' proved there by infinite descent in the Eisenstein integers, and Lemma~9.2, ``Neither $s^4+t^4$ nor $s^4-t^4$ is a nonzero square for nonzero integers $s,t$,'' for which \cite{OAI} cites Euler \cite[Theorems 1 and 2]{Euler1738} and Fermat's descent \cite[Observation XLV, pp.~340--341]{Fermat}.
 
 \begin{lemma}
 \label{lem:lte}
@@ -157,9 +144,7 @@ Let $p$ be an odd prime and $a,b$ integers not divisible by $p$ with $a\ne b$ an
 \end{lemma}
 
 \begin{proof}
-Since $a\ne b$, the valuation $k=\vp{p}(a-b)$ is finite; write $a-b=p^kt$ with $p\nmid t$, so $k\ge 1$. By the binomial theorem,
-$a^p-b^p=\sum_{i=1}^{p}\binom{p}{i}b^{p-i}(p^kt)^i$.
-The term $i=1$ has valuation $1+k$, since $\binom{p}{1}=p$. For $2\le i\le p-1$ the valuation is at least $1+ik\ge 1+2k>k+1$, and for $i=p$ it is at least $pk\ge 3k>k+1$. Hence $\vp{p}(a^p-b^p)=k+1$. The second statement follows by applying the first to $a$ and $-b$, since $p$ is odd.
+Write $k=\vp{p}(a-b)\ge 1$ and $a-b=p^kt$ with $p\nmid t$. Then $a^p-b^p=\sum_{i=1}^{p}\binom{p}{i}b^{p-i}(p^kt)^i$. The term $i=1$ has valuation $k+1$, since $\binom{p}{1}=p$. For $2\le i\le p-1$ the valuation is at least $1+ik\ge 1+2k>k+1$, and for $i=p$ it is at least $pk\ge 3k>k+1$. The second statement is the first applied to $a$ and $-b$, since $p$ is odd.
 \end{proof}
 
 \begin{theorem}[Computer-free endgame]
@@ -168,50 +153,50 @@ Assume Theorem~1.2 of \cite{OAI}, Lemma~2.3 of \cite{OAI} and Lemma~9.2 of \cite
 \end{theorem}
 
 \begin{proof}
-By Section~\ref{subsec:reduction} we may assume $x,y,z$ are positive and pairwise coprime with $x^n+y^n=z^n$, and that $n=4$ or $n=p$ is an odd prime.
+By the reduction preceding Proposition~\ref{prop:42}, we may assume $x,y,z$ positive and pairwise coprime with $x^n+y^n=z^n$, and $n=4$ or $n=p$ an odd prime.
 
-If $n=3$, the equation contradicts Lemma~2.3 of \cite{OAI}. If $n=4$, then $x^4+y^4=(z^2)^2$ is a nonzero square, contradicting Lemma~9.2 of \cite{OAI}.
+If $n=3$, the equation contradicts Lemma~2.3 of \cite{OAI}. If $n=4$, then $x^4+y^4=(z^2)^2$ contradicts Lemma~9.2 of \cite{OAI}.
 
 Now let $n=p\ge 5$ be prime. By Proposition~\ref{prop:42} and Lemma~\ref{lem:parity},
 \[
 2^{p(p-1)}=\bigl(2^{p-1}\bigr)^{p}<z^p<2^{42},
 \]
-so $p(p-1)<42$. For $p\ge 7$ we have $p(p-1)\ge 7\cdot 6=42$, a contradiction; note that the equality $7(7-1)=42$ makes the bound $p\ge 7$ sharp for this comparison. This leaves $p=5$, where $z^5<2^{42}$. It remains to exclude $p=5$.
+so $p(p-1)<42$, hence $p=5$ and $z^5<2^{42}$.
 
-The fifth-power residues modulo $25$ are $0,\pm 1,\pm 7$. Indeed, $(a+5k)^5\equiv a^5\pmod{25}$ by the binomial theorem, so it suffices to evaluate $a^5$ for $a\in\{0,\pm1,\pm2\}$, which gives $0$, $\pm1$ and $\pm 32\equiv \pm 7$. Suppose $5\nmid xyz$. Then $x^5$, $y^5$ and $z^5$ are nonzero fifth-power residues modulo $25$, and $x^5+y^5\equiv z^5\pmod{25}$. The sumset of the nonzero residues is
+The fifth-power residues modulo $25$ are $0,\pm 1,\pm 7$: $(a+5k)^5\equiv a^5\pmod{25}$, and $a^5$ for $a\in\{0,\pm1,\pm2\}$ gives $0$, $\pm1$, and $\pm 32\equiv\pm 7$. If $5\nmid xyz$, then $x^5+y^5\equiv z^5\pmod{25}$ with all three terms in $\{\pm1,\pm7\}$. The sumset
 \[
-\{\pm1,\pm7\}+\{\pm1,\pm7\}=\{0,\pm2,\pm6,\pm8,\pm14\}\pmod{25},
+\{\pm1,\pm7\}+\{\pm1,\pm7\}=\{0,\pm2,\pm6,\pm8,\pm14\}\pmod{25}
 \]
-which is disjoint from $\{\pm1,\pm7\}$ modulo $25$. This contradiction shows $5\mid xyz$. Since $x,y,z$ are pairwise coprime, exactly one of them is divisible by $5$.
+is disjoint from $\{\pm1,\pm7\}$, so $5\mid xyz$. Pairwise coprimality then forces exactly one of $x,y,z$ to be divisible by $5$.
 
-For both remaining cases we use the elementary comparison $5^{10}=9{,}765{,}625>8{,}388{,}608=2^{23}$. Squaring gives $5^{20}>2^{46}$, and dividing by $16=2^4$ gives
+The comparison $5^{10}=9{,}765{,}625>8{,}388{,}608=2^{23}$ yields $5^{20}>2^{46}$, hence
 \[
 \frac{5^{20}}{16}>2^{42}.
 \]
 
-If $5\mid x$, then $5\nmid yz$. Since $z^5-y^5\equiv z-y\pmod 5$ and $5\mid x^5=z^5-y^5$, we have $5\mid (z-y)$; also $z\ne y$. Lemma~\ref{lem:lte} therefore gives $\vp{5}(z^5-y^5)=\vp{5}(z-y)+1$, while $\vp{5}(x^5)\ge 5$, so $\vp{5}(z-y)=5\vp{5}(x)-1\ge 4$. Hence $z>z-y\ge 5^4=625$, so $z^5>5^{20}>5^{20}/16>2^{42}$, contradicting $z^5<2^{42}$. The case $5\mid y$ is symmetric.
+If $5\mid x$, then $5\nmid yz$. Since $z^5-y^5\equiv z-y\pmod 5$ and $5\mid x^5=z^5-y^5$, one has $5\mid(z-y)$, and $z\ne y$. Lemma~\ref{lem:lte} gives $\vp{5}(z^5-y^5)=\vp{5}(z-y)+1$, while $\vp{5}(x^5)\ge 5$, so $\vp{5}(z-y)=5\vp{5}(x)-1\ge 4$. Thus $z>z-y\ge 5^4=625$ and $z^5>5^{20}>5^{20}/16>2^{42}$, contradicting $z^5<2^{42}$. The case $5\mid y$ is symmetric.
 
-If $5\mid z$, then $5\nmid xy$. Since $x^5+y^5\equiv x+y\pmod 5$ and $5\mid z^5=x^5+y^5$, we have $5\mid (x+y)$; also $x+y\ne 0$. Lemma~\ref{lem:lte} gives $\vp{5}(x^5+y^5)=\vp{5}(x+y)+1$, so $\vp{5}(x+y)=5\vp{5}(z)-1\ge 4$ and $x+y\ge 5^4=625$. The function $t\mapsto t^5$ is convex on $(0,\infty)$, so Jensen's inequality gives $\frac{x^5+y^5}{2}\ge \bigl(\frac{x+y}{2}\bigr)^5$. Therefore
+If $5\mid z$, then $5\nmid xy$. Since $x^5+y^5\equiv x+y\pmod 5$ and $5\mid z^5=x^5+y^5$, one has $5\mid(x+y)$ and $x+y\ne 0$. Lemma~\ref{lem:lte} gives $\vp{5}(x^5+y^5)=\vp{5}(x+y)+1$, so $\vp{5}(x+y)=5\vp{5}(z)-1\ge 4$ and $x+y\ge 625$. Convexity of $t\mapsto t^5$ on $(0,\infty)$ and Jensen's inequality give $\frac{x^5+y^5}{2}\ge\bigl(\frac{x+y}{2}\bigr)^5$, hence
 \[
 z^5=x^5+y^5\ge \frac{(x+y)^5}{16}\ge \frac{625^5}{16}=\frac{5^{20}}{16}>2^{42},
 \]
-contradicting $z^5<2^{42}$. Hence there is no primitive solution for $p=5$, which completes the proof.
+again a contradiction.
 \end{proof}
 
 \begin{remark}
-The case $p=5$ was settled by Dirichlet and Legendre in 1825; the argument above is given only to show that, after Theorem~1.2, no appeal to a computer search or to external results is needed. For comparison, with the bound $z^n<2^{57}$ used in \S2.5 of \cite{OAI}, the inequality $p(p-1)<57$ still leaves $p=7$ (since $7\cdot 6=42<57$), which would then need a separate exclusion.
+The case $p=5$ was settled by Dirichlet and Legendre in 1825; the argument above shows that, after Theorem~1.2, no computer search is needed. With the bound $z^n<2^{57}$ used in \S2.5 of \cite{OAI}, the inequality $p(p-1)<57$ still leaves $p=7$, since $7\cdot 6=42<57$.
 \end{remark}
 \section{Refined height bound \texorpdfstring{$z^n<2^{36}$}{z\textasciicircum n < 2\textasciicircum 36} from the cover \texorpdfstring{$X$}{X}}
 \label{sec:refined}
 
-The bound of Proposition~\ref{prop:42} can be sharpened by returning to the estimates of \cite{OAI} on its degree-$12$ cover $X$, without using the cover $D$.
+The bound of Proposition~\ref{prop:42} can be sharpened from the estimates of \cite{OAI} on its degree-$12$ cover $X$, without the cover $D$.
 
 \paragraph{Imported notation from \cite{OAI}.}
-The estimates quoted below come from Sections~3, 4, 6 and~7 of \cite{OAI}, whose notation we recall here. Write $A=B+C$ for a primitive sum, with normalized magnitudes $(a,b,c)=(|A|,|B|,|C|)/M$, and for any one term $T$ put $a_T=|T|/M$; to measure $T$ on the cover $X$ one takes $A=\pm T$, so that $B$ and $C$ are the other two terms, and $BC$ denotes their product. For a nonzero integer $T$, \cite[\S7.2]{OAI} sets $\sigma(T)=3\log P(T)$, the sum of $3\log p$ over the primes $p\ge 5$ of order three in $T$, and pairwise coprimality gives $\Sigma=\sigma(T_1T_2T_3)=\sum_i\sigma(T_i)$. Before Equation~(3.5), \cite{OAI} puts $s=b+c$, $q=2(\sqrt b+\sqrt c)$ and $x_\pm=s\pm\sqrt{s^2-a^2}$, and defines $Z_Q(y)$, for $Q>0$ and $y\ge 0$, to be the unique positive root of $Z^3=3yZ+Q$; the archimedean term of the cover $X$ is then
+Write $A=B+C$ for a primitive sum, and let $M=\max\{|A|,|B|,|C|\}$, with normalized magnitudes $(a,b,c)=(|A|,|B|,|C|)/M$ and $a_T=|T|/M$. To measure $T$ on $X$ one takes $A=\pm T$, so that $B$ and $C$ are the other two terms, and $BC$ denotes their product. In \cite[\S7.2]{OAI}, $\sigma(T)=3\log P(T)$, the sum of $3\log p$ over the primes $p\ge 5$ of order three in $T$, and pairwise coprimality gives $\Sigma=\sigma(T_1T_2T_3)=\sum_i\sigma(T_i)$. Before Equation~(3.5), $s=b+c$, $q=2(\sqrt b+\sqrt c)$, $x_\pm=s\pm\sqrt{s^2-a^2}$, and $Z_Q(y)$ (for $Q>0$, $y\ge 0$) is the unique positive root of $Z^3=3yZ+Q$. The archimedean term on $X$ is
 \[
 R_X^*(a,b,c)=\tfrac14\sum_{\pm}\log Z_q\bigl(x_\pm^{1/3}\bigr).
 \]
-In \S7.1, $G_4=G(4)=0.10729$ and $\Delta=G_4-\tfrac1{12}$, while \S7.2 sets $G_3=G(3)=0.10009$, $d=G_4-G_3=0.00720$ and $z=1/24$; in Equation~(7.2) we write the last coefficient as $\zeta$ (written $z$ in \cite{OAI}, renamed here to avoid collision with the Fermat variable $z$). The constant $C_X$ of Lemma~7.1 collects the remaining local contributions on $X$: one may take $C_X=0.31050-0.0945\cdot\mathbf 1_{2\mid T}$, and if neither of the other two terms has order three at $2$, one may also take $C_X=0.224$. By Equation~(4.5), $\lambda_v$ is the local loss, relative to the target rate, at the places $v$, averaged over the fibre; $\lambda_2$ and $\lambda_3$ below are these losses at the places above $2$ and above $3$. Finally, $f_X=-0.31891$ is the upper bound in Equation~(4.4) for the archimedean contribution of the order profile on $X$.
+In \S7.1, $G_4=G(4)=0.10729$ and $\Delta=G_4-\tfrac1{12}$; in \S7.2, $G_3=G(3)=0.10009$, $d=G_4-G_3=0.00720$, and $z=1/24$. In Equation~(7.2) we write the last coefficient as $\zeta$ (written $z$ in \cite{OAI}, renamed here to avoid collision with the Fermat variable $z$). Lemma~7.1 allows $C_X=0.31050-0.0945\cdot\mathbf 1_{2\mid T}$, and $C_X=0.224$ if neither of the other two terms has order three at $2$. By Equation~(4.5), $\lambda_v$ is the local loss, relative to the target rate, at the places $v$, averaged over the fibre; $\lambda_2$ and $\lambda_3$ are the losses above $2$ and above $3$. Finally $f_X=-0.31891$ is the upper bound in Equation~(4.4) for the archimedean contribution of the order profile on $X$.
 
 \begin{proposition}[Cover-$X$ refinement]
 \label{prop:36}
@@ -219,19 +204,19 @@ Assume Lemmas~6.2, 6.5, 7.1 and 7.2 of \cite{OAI}. Let $n\ge 4$ and let $x,y,z$ 
 \end{proposition}
 
 \begin{proof}
-As in the proof of Proposition~\ref{prop:42}, all three terms of $x^n+y^n-z^n=0$ are $n$-full with $n\ge 4$, so no term has a prime of order exactly three, and $\Sigma=\sigma(T)=0$. Measure the largest term $T=z^n$ on the degree-$12$ cover $X$. Then $a_T=|T|/M=1$. Write $H=\log M=\log z^n$ and $\Delta=G_4-\tfrac1{12}$ with $G_4=G(4)=0.10729$ (\S7.1 of \cite{OAI}), so $\Delta=0.0239566\ldots$. Lemma~7.1, Equation~(7.2), of \cite{OAI} gives
+As in Proposition~\ref{prop:42}, all three terms of $x^n+y^n-z^n=0$ are $n$-full with $n\ge 4$, so no term has a prime of order exactly three and $\Sigma=\sigma(T)=0$. Measure $T=z^n$ on $X$, so $a_T=1$. Write $H=\log M=\log z^n$; then $\Delta=G_4-\tfrac1{12}=0.0239566\ldots$. Lemma~7.1, Equation~(7.2), of \cite{OAI} gives
 \[
 \Delta H<\zeta\Sigma-(\zeta-d)\sigma(T)+R_X^*(a_T,b,c)+C_X-G_4\log a_T=R_X^*(1,b,c)+C_X .
 \]
-Since $x^n+y^n=z^n$, the other two normalized magnitudes satisfy $b+c=1$. By the definitions before Equation~(3.5) of \cite{OAI}, this gives $x_\pm=1$ and $q=2(\sqrt b+\sqrt c)\le 2\sqrt2$. Lemma~7.2 of \cite{OAI} states that if $a_T=1$, then both roots in Equation~(3.5) are at most $Z_{2\sqrt2}(1)<2.087$, so
+The other two normalized magnitudes satisfy $b+c=1$, hence $x_\pm=1$ and $q=2(\sqrt b+\sqrt c)\le 2\sqrt2$. Lemma~7.2 of \cite{OAI} states that if $a_T=1$, both roots in Equation~(3.5) are at most $Z_{2\sqrt2}(1)<2.087$, so
 \[
 R_X^*(1,b,c)\le\tfrac12\log Z_{2\sqrt2}(1)<\tfrac12\log 2.087=0.36786\ldots<0.368 .
 \]
-Lemma~7.1 of \cite{OAI} allows $C_X=0.224$ if neither of the other two terms has order three at $2$, which holds here. The value is justified in its proof through Lemmas~6.2 and~6.5: $\lambda_2\le 1/6$ unless $v_2(BC)=3$, and $\lambda_3\le 5/36$, giving
+Neither of the other two terms has order three at $2$, so Lemma~7.1 allows $C_X=0.224$. The value is justified through Lemmas~6.2 and~6.5: $\lambda_2\le 1/6$ unless $v_2(BC)=3$, and $\lambda_3\le 5/36$, giving
 \[
-\bigl(\tfrac14+\tfrac5{36}\bigr)\log 3+f_X+\tfrac16\log 2=0.22385\ldots<0.224,
+\bigl(\tfrac14+\tfrac5{36}\bigr)\log 3+f_X+\tfrac16\log 2=0.22385\ldots<0.224.
 \]
-where $f_X=-0.31891$ by Equation~(4.4) of \cite{OAI}. Hence
+Hence
 \[
 H<\frac{0.368+0.224}{\Delta}=24.7112\ldots<35.651\log 2,
 \]
@@ -240,19 +225,19 @@ so $z^n=e^H<2^{36}$.
 
 \begin{remark}
 \label{rem:36}
-Proposition~\ref{prop:36} uses only the cover $X$ and bypasses the cover $D$, Equations~(7.1) and~(7.3), and the case split on $a\le 1/6$ in \S7 of \cite{OAI}. It lies on the route of the preprint. It is not taken from Lean's \code{Cyclic/DegreeTwelve.lean}, which states a different and looser inequality, $0.2001\log T\le 4.39+\log(\sqrt N+\sqrt Q)/3$ under the hypothesis $60\le\log\mathrm{Ht}$, with conclusions $M<2^{206}$ and $M<2^{191}$. That module is a parameter of \code{Pair.exclude} used for the signature $(3,5,5)$; the equal-exponent cases $p\ge 5$ of Lean's FLT proof use \code{Fiber.four} instead. With the general value $C_X=0.31050$ the same computation gives $H<(0.368+0.31050)/\Delta=28.3219\ldots<40.860\log 2$, hence $z^n<2^{41}$.
+Proposition~\ref{prop:36} uses only the cover $X$ and bypasses the cover $D$, Equations~(7.1) and~(7.3), and the case split on $a\le 1/6$ in \S7 of \cite{OAI}. It is not taken from Lean's \code{Cyclic/DegreeTwelve.lean}, which states the looser inequality $0.2001\log T\le 4.39+\log(\sqrt N+\sqrt Q)/3$ under $60\le\log\mathrm{Ht}$, with conclusions $M<2^{206}$ and $M<2^{191}$. That module is a parameter of \code{Pair.exclude} for the signature $(3,5,5)$; the equal-exponent cases $p\ge 5$ of Lean's FLT proof use \code{Fiber.four}. With the general value $C_X=0.31050$ the same computation gives $H<(0.368+0.31050)/\Delta=28.3219\ldots<40.860\log 2$, hence $z^n<2^{41}$.
 
-Theorem~\ref{thm:endgame} rests only on Proposition~\ref{prop:42}, whose sole input is the second inequality of Theorem~1.2. The refinement does not change its logic. For $p=5$, $z^5<2^{36}=68{,}719{,}476{,}736$ together with $147^5=68{,}641{,}485{,}507$ and $148^5=71{,}008{,}211{,}968$ gives $z\le 147$. The proof of Theorem~\ref{thm:endgame} does not need this, since for $5\mid x$ it already uses $z>625$, and for $5\mid z$ it compares $5^{20}/16$ directly with $2^{42}$.
+Theorem~\ref{thm:endgame} rests only on Proposition~\ref{prop:42}, whose sole input is the second inequality of Theorem~1.2. The refinement does not change its logic. For $p=5$, $z^5<2^{36}=68{,}719{,}476{,}736$ together with $147^5=68{,}641{,}485{,}507$ and $148^5=71{,}008{,}211{,}968$ gives $z\le 147$. The proof of Theorem~\ref{thm:endgame} does not need this: for $5\mid x$ it already uses $z>625$, and for $5\mid z$ it compares $5^{20}/16$ with $2^{42}$.
 \end{remark}
 
 \section{Comparison with the Lean 4 formalization}
 \label{sec:lean}
 
-In \cite[\S3]{OAI}, a primitive sum $A=B+C$ is viewed as the point $-B/C$ of the projective line, and a \emph{cover} is an auxiliary curve over that line whose points (its \emph{fibre}) are tested for local proximity to six fixed rational target lines, called \emph{flags}; the preprint uses the degree-$6$ cover $D$, which measures $B$ and $C$ together, and the degree-$12$ cover $X$, which measures $A$. In Lean, \code{Fiber.three}, \code{Fiber.four} and \code{Fiber.six} are the three fibres of this kind used for the local estimates, of degrees $3$, $4$ and $6$ (\code{Fiber.d} in \code{Cyclic/FiberLocal.lean}), and \code{Fiber.six} plays the role of the cover $D$.
+In \cite[\S3]{OAI}, a primitive sum $A=B+C$ is the point $-B/C$ of the projective line, and a \emph{cover} is an auxiliary curve over that line whose points (its \emph{fibre}) are tested for local proximity to six fixed rational target lines, called \emph{flags}. The preprint uses the degree-$6$ cover $D$, which measures $B$ and $C$ together, and the degree-$12$ cover $X$, which measures $A$. In Lean, \code{Fiber.three}, \code{Fiber.four} and \code{Fiber.six} are the fibres of degrees $3$, $4$ and $6$ used for the local estimates (\code{Fiber.d} in \code{Cyclic/FiberLocal.lean}), and \code{Fiber.six} plays the role of $D$.
 
 \subsection{Two routes to FLT}
 
-The file \code{OAI/NumberTheory/Beal/FermatLastTheorem.lean} deduces \code{FermatLastTheorem} from \code{BealConjecture.beal_conjecture}, using Mathlib's reduction to coprime bases. Inside the development, the exponent is reduced by \code{shrink} in \code{Signatures.lean} to a reduced exponent, namely $4$ or an odd prime, and for equal exponents the proof uses only the following exits.
+The file \code{OAI/NumberTheory/Beal/FermatLastTheorem.lean} deduces \code{FermatLastTheorem} from \code{BealConjecture.beal_conjecture}, using Mathlib's reduction to coprime bases. The exponent is reduced by \code{shrink} in \code{Signatures.lean} to $4$ or an odd prime, and for equal exponents the proof uses only the following exits.
 \begin{itemize}
 \item For reduced exponent $3$, \code{SmallSignatures.exclude333} invokes Mathlib's \newline \code{fermatLastTheoremThree}.
 \item For reduced exponent $4$, \code{Pair.four} in \code{Pair.lean} invokes Mathlib's \code{fermatLastTheoremFour}.
@@ -278,12 +263,12 @@ Finite exclusion & Lemma~2.1, enumeration of $271{,}433{,}350$ pairs & Modular s
 \label{tab:compare}
 \end{table}
 
-The top-level Lean route trades a weaker height bound ($2^{74}$ instead of $2^{57}$) for a single simpler cover. This concerns the combinatorial endgame only; the core height inequality is used in both.
+The Lean route trades a weaker height bound ($2^{74}$ instead of $2^{57}$) for a single simpler cover. The core height inequality is used in both.
 
 \subsection{Dependency audit}
 \label{subsec:audit}
 
-We computed import closures of the Lean sources at commit \code{25d68c0} (December 19, 2026). This is not the commit checked on Andrew Sutherland's public verification page \cite{Sutherland}, which reports checks run on \code{openai/math} at commit \code{d8a83e95f278} (page last updated December 15, 2026); the counts below refer only to \code{25d68c0}. Between the two commits the directory \code{OAI/NumberTheory/Beal/} is unchanged, but $25$ modules of \code{OAI/NumberTheory/Transcendence/} in the full import closure of \code{SpectralBound.Inequality}, \code{Cyclic.Bridge}, \code{Cyclic.LocalEstimate} and \code{Cyclic.Rational} differ ($24$ edited and \code{Tensor/Diagonal/Flavor.lean} added, $298$ lines inserted and $110$ deleted, all in \code{Tensor/Diagonal/} and \code{Tensor/WireGeometry/Crossing.lean}). These changes postdate the commit checked in \cite{Sutherland}. Lines are counted with \code{wc -l}. ``Closure'' means all modules of \code{OAI/NumberTheory/Beal/} reachable through \code{import} statements, including the root module.
+Import closures were computed at commit \code{25d68c0} (December 19, 2026), not the commit \code{d8a83e95f278} checked on Sutherland's verification page \cite{Sutherland} (last updated December 15, 2026). Between the two commits \code{OAI/NumberTheory/Beal/} is unchanged, but $25$ modules of \code{OAI/NumberTheory/Transcendence/} in the import closure of \code{SpectralBound.Inequality}, \code{Cyclic.Bridge}, \code{Cyclic.LocalEstimate} and \code{Cyclic.Rational} differ ($24$ edited and \code{Tensor/Diagonal/Flavor.lean} added, $298$ lines inserted and $110$ deleted, all in \code{Tensor/Diagonal/} and \code{Tensor/WireGeometry/Crossing.lean}). Lines are counted with \code{wc -l}. ``Closure'' means all modules of \code{OAI/NumberTheory/Beal/} reachable through \code{import} statements, including the root module.
 
 \begin{table}[ht]
 \centering
@@ -302,7 +287,7 @@ Pruned FLT-specific import subgraph (see text) & $553$ & $78{,}466$ & $80.0$ & $
 \label{tab:audit}
 \end{table}
 
-The pruned FLT-specific import subgraph is obtained as follows. As written, \code{Main.lean} imports all branches of the Beal proof, so the literal import closure of \code{FermatLastTheorem.lean} is all $655$ files. We replaced the imports of \code{Main.lean} by \code{Signatures}, \code{SpectralBound.Inequality}, \code{Cyclic.LocalEstimate}, \code{Cyclic.Bridge}, \code{Cyclic.Rational} and \code{Pair}; the imports of \code{Pair.lean} by \code{ReducedPowers}, \code{Cyclic.RationalBounds} and \code{Pair.Rectangles} (together with Mathlib's \code{Mathlib.NumberTheory.FLT.Four}); and the imports of \code{SmallSignatures.lean} by \code{ReducedPowers} (together with \code{Mathlib.NumberTheory.FLT.Three}). This matches the exits listed above. The resulting closure has $553$ files and $78{,}466$ lines. It contains none of \code{DegreeSix}, \code{DegreeTwelve}, \code{Klein}, \code{Edwards}, \code{Mordell}, \code{TwoCubes}, \code{Eisenstein} or \code{QuarticCube}, and it contains the $8$ files \code{Pair.lean} and \code{Pair/Ranges.lean}, \code{Pair/Rectangles.lean}, \code{Pair/Sieve.lean}, \code{Pair/SieveProof.lean}, \code{Pair/Verify.lean}, \code{Pair/Wheel.lean}, \code{Pair/WheelProof.lean}. Two of its files, \code{Pair/Verify.lean} and \code{Pair/WheelProof.lean}, use \code{decide +kernel}. This subgraph is one particular pruning of the import graph, chosen to match the exits listed above; we do not claim that it is minimal, and it is not a separately compiled FLT-only development.
+As written, \code{Main.lean} imports all branches of the Beal proof, so the literal import closure of \code{FermatLastTheorem.lean} is all $655$ files. The pruned subgraph replaces the imports of \code{Main.lean} by \code{Signatures}, \code{SpectralBound.Inequality}, \code{Cyclic.LocalEstimate}, \code{Cyclic.Bridge}, \code{Cyclic.Rational} and \code{Pair}; those of \code{Pair.lean} by \code{ReducedPowers}, \code{Cyclic.RationalBounds} and \code{Pair.Rectangles} (with Mathlib's \code{Mathlib.NumberTheory.FLT.Four}); and those of \code{SmallSignatures.lean} by \code{ReducedPowers} (with \code{Mathlib.NumberTheory.FLT.Three}). This matches the exits listed above. The resulting closure has $553$ files and $78{,}466$ lines. It contains none of \code{DegreeSix}, \code{DegreeTwelve}, \code{Klein}, \code{Edwards}, \code{Mordell}, \code{TwoCubes}, \code{Eisenstein} or \code{QuarticCube}, and it contains the eight files \code{Pair.lean}, \code{Pair/Ranges.lean}, \code{Pair/Rectangles.lean}, \code{Pair/Sieve.lean}, \code{Pair/SieveProof.lean}, \code{Pair/Verify.lean}, \code{Pair/Wheel.lean} and \code{Pair/WheelProof.lean}. Two of them, \code{Pair/Verify.lean} and \code{Pair/WheelProof.lean}, use \code{decide +kernel}. This is one pruning matching the exits above; it is not claimed to be minimal, and it is not a separately compiled FLT-only development.
 
 The directory \code{OAI/NumberTheory/Beal/} directly imports $43$ modules from other parts of \code{OAI} (in \code{Transcendence}, \code{ExtendedRiemannHypothesis.Price}, \code{ABC}, \code{Combinatorics} and \code{SetTheory}). All $43$ are imported from within the closure of \code{SpectralBound.Inequality}. Following imports transitively, these $43$ modules depend on $271$ modules outside \code{OAI/NumberTheory/Beal/}, comprising $78{,}278$ lines.
 
@@ -345,15 +330,15 @@ $\infty$ & $0.763305$ & $0.446040$ & $0.604673$ & $0.104673$ & $32.62$ & --- \\
 \label{tab:fiber}
 \end{table}
 
-The hypothesis in Proposition~\ref{prop:fiber} is a numerical computation together with the assumption that the existing formal argument, which invokes \code{Valid} at $M=4$, can be run at $M\ge 5$ when $T$ is $M$-full. We have not formalized this. For FLT with prime exponent $p\ge 5$, all three terms are $p$-full, so one may take $M=p$. The table then suggests $z^p<2^{50.52}$ for $p=5$, and $z<2$ for $p\ge 37$, which would exclude all primes $p\ge 37$ without any finite search. Combined with the parity bound, the same specialization already excludes every prime $p\ge 7$. Indeed, the specialized unit gains are strictly increasing in $M$ for $M\ge 4$: $d=(M-1)/M$ is strictly increasing, hence so is $d(2-d)=1-1/M^2$, and therefore so are $\mathrm{unitGain}(M,\mathrm{true})$, $\mathrm{unitGain}(M,\mathrm{false})$ and the cap bound $\tfrac56\cdot\tfrac{M-1}{M}$. Consequently $j_M$ is strictly increasing, and, since $j_M>\tfrac12$ and the numerator of $\beta_M$ is constant, $\beta_M$ is strictly decreasing in $M$. Now let $p\ge 7$ be prime. For a primitive solution of exponent $p$, all three terms are $p$-full, hence $7$-full, so the conclusion of Proposition~\ref{prop:fiber} at $M=7$ would give $z^p<2^{\beta_7}<2^{39.78}$, while Lemma~\ref{lem:parity} gives $z^p>2^{p(p-1)}\ge 2^{7\cdot 6}=2^{42}$. These are incompatible. Thus, under the same unformalized hypothesis as above, now taken at $M=7$, the degree-$4$ cover alone would exclude every prime exponent $p\ge 7$; monotonicity gives the still smaller ceiling $z^p<2^{\beta_p}\le 2^{\beta_7}$ if the specialization is instead run at $M=p$. Since Section~\ref{sec:endgame} already removes the finite search given Theorem~1.2, we record this only as a structural observation about the Lean development.
+The hypothesis in Proposition~\ref{prop:fiber} is a numerical computation together with the assumption that the existing formal argument, which invokes \code{Valid} at $M=4$, can be run at $M\ge 5$ when $T$ is $M$-full. This has not been formalized. For FLT with prime exponent $p\ge 5$, all three terms are $p$-full, so one may take $M=p$. The table then suggests $z^p<2^{50.52}$ for $p=5$, and $z<2$ for $p\ge 37$. Combined with the parity bound, the same specialization already excludes every prime $p\ge 7$. The specialized unit gains are strictly increasing in $M$ for $M\ge 4$: $d=(M-1)/M$ is strictly increasing, hence so is $d(2-d)=1-1/M^2$, and therefore so are $\mathrm{unitGain}(M,\mathrm{true})$, $\mathrm{unitGain}(M,\mathrm{false})$ and the cap bound $\tfrac56\cdot\tfrac{M-1}{M}$. Thus $j_M$ is strictly increasing, and, since $j_M>\tfrac12$ and the numerator of $\beta_M$ is constant, $\beta_M$ is strictly decreasing. For a primitive solution of prime exponent $p\ge 7$, all three terms are $7$-full, so Proposition~\ref{prop:fiber} at $M=7$ would give $z^p<2^{\beta_7}<2^{39.78}$, while Lemma~\ref{lem:parity} gives $z^p>2^{p(p-1)}\ge 2^{7\cdot 6}=2^{42}$. Under the same unformalized hypothesis at $M=7$, the degree-$4$ cover alone would exclude every prime $p\ge 7$; monotonicity gives $z^p<2^{\beta_p}\le 2^{\beta_7}$ if the specialization is run at $M=p$. Section~\ref{sec:endgame} already removes the finite search given Theorem~1.2, so this is recorded only as a structural observation about the Lean development.
 
-Appendix~\ref{app:direct74} bypasses both custom specializations: it uses only the public bound \code{c4_lt}, $z^p<2^{74}$, from \code{Cyclic.Rational}, together with elementary arguments for $p=5$ and $p=7$. The companion file \code{lean/Direct74.lean} imports only \code{Cyclic.Rational} and so avoids the entire \code{Pair.*} sieve, leaving no \code{decide +kernel} files in the upstream Lean closure.
+Appendix~\ref{app:direct74} bypasses both custom specializations: it uses only the public bound \code{c4_lt}, $z^p<2^{74}$, from \code{Cyclic.Rational}, with elementary arguments for $p=5$ and $p=7$. The companion file \code{lean/Direct74.lean} imports only \code{Cyclic.Rational} and so avoids the \code{Pair.*} sieve, leaving no \code{decide +kernel} files in the upstream Lean closure.
 \section{Analytical limitations of one-layer proximity estimates}
 \label{sec:obstructions}
 
-In \cite[\S4.1]{OAI}, the local gain at a flag is assembled from readings of the tested frequencies in one or two \emph{layers}; a \emph{one-layer proximity estimate} uses only the first reading, and the optimal one-layer profile is an interval $[1,T)$, whose right endpoint $T$ is the \emph{interval parameter}. A \emph{flag} is one of the six rational target lines, of short or long type, and it enters the gain through its height $S$; when the gains of the two flags of a cover are combined below, both are evaluated at the same, \emph{common interval parameter} $T$.
+In \cite[\S4.1]{OAI}, the local gain at a flag is assembled from readings of the tested frequencies in one or two \emph{layers}; a \emph{one-layer proximity estimate} uses only the first reading, and the optimal one-layer profile is an interval $[1,T)$, whose right endpoint $T$ is the \emph{interval parameter}. A flag enters the gain through its height $S$; when the two flags of a cover are combined below, both are evaluated at the same \emph{common interval parameter} $T$.
 
-The question addressed here is whether, for FLT alone, the height bound at the centre of \cite{OAI} can be replaced by an elementary estimate. We analyse the one-layer proximity estimates on the covers used for FLT.
+The question is whether, for FLT alone, the height bound of \cite{OAI} can be replaced by an elementary estimate. We analyse the one-layer proximity estimates on the covers used for FLT.
 
 \subsection{One-layer rates on the four covers}
 
@@ -365,11 +350,11 @@ where $I_1(x)=\min\{x/2,\,c-x/2\}$ is the one-layer bound and $I_2(x)=\min\{x,\,
 \[
 g_1(S;T)=\mathbf 1_{T>e^{2S_{\mathrm{eff}}}}\,\frac{e^{-S_{\mathrm{eff}}}\sqrt T-1}{T-1},\qquad S_{\mathrm{eff}}=\max\bigl\{S,-\tfrac12\log T\bigr\}.
 \]
-We take this closed form as the definition of the one-layer gain and determine its supremum analytically in Proposition~\ref{prop:onelayer}. The flag heights are those of Lean's \code{Shape.weightLog}: $0$ and $\tfrac12\log 2$ on \code{Shape.square}, and $\tfrac14\log\tfrac43$ (short) and $\tfrac14\log 12$ (long) on \code{Shape.hex}. The rates of the flags used at a cover are combined as in Lean's criterion \code{Fiber.Valid}, namely $2j\le u_{\mathrm{true}}+u_{\mathrm{same}}$, where $u$ denotes the unit gain and $u_{\mathrm{same}}$ is the unit gain of the second root, which is again short for \code{Fiber.three}. The unit gain is twice the per-flag gain $g_v$ of Equation~(4.9) for Lean's two-layer profile $a=2\cdot\mathbf 1_{[1,q)}$, $u=2g_v$, so in the units of Equation~(4.9) this criterion reads $j\le g_v(S_{\mathrm{true}})+g_v(S_{\mathrm{same}})$, the average of the two unit gains. This two-layer gain is not the one-layer gain $g_1$ at the same height. In the limit $n\to\infty$, that is $d\to c$, one has $I_2=2I_1$, so the second layer doubles both $R$ and the integral of $I_{a(z)}(wz)$ but leaves the flag charge $Sw$ unchanged; hence $g_v(S)=g_1(S/2;q)$ and
+We take this closed form as the definition of the one-layer gain. The flag heights are those of Lean's \code{Shape.weightLog}: $0$ and $\tfrac12\log 2$ on \code{Shape.square}, and $\tfrac14\log\tfrac43$ (short) and $\tfrac14\log 12$ (long) on \code{Shape.hex}. Flags at a cover are combined as in \code{Fiber.Valid}: $2j\le u_{\mathrm{true}}+u_{\mathrm{same}}$, where $u$ is the unit gain and $u_{\mathrm{same}}$ is the unit gain of the second root, again short for \code{Fiber.three}. The unit gain is twice the per-flag gain $g_v$ of Equation~(4.9) for Lean's two-layer profile $a=2\cdot\mathbf 1_{[1,q)}$, so $u=2g_v$ and the criterion reads $j\le g_v(S_{\mathrm{true}})+g_v(S_{\mathrm{same}})$. This two-layer gain is not $g_1$ at the same height. As $n\to\infty$, that is $d\to c$, one has $I_2=2I_1$, so the second layer doubles both $R$ and the integral of $I_{a(z)}(wz)$ but leaves the flag charge $Sw$ unchanged; hence $g_v(S)=g_1(S/2;q)$ and
 \[
 u=2\,g_1(S/2;q),
 \]
-not $2g_1(S;q)$. For example, at $q=21/8$ this gives $0.76330\ldots$ and $0.44604\ldots$ for the heights $0$ and $\tfrac12\log 2$, the limits as $M\to\infty$ in Table~\ref{tab:fiber}. In this limit the second layer thus acts exactly as halving the flag height. The one-layer comparison below replaces $g_v(S)$ by $g_1(S;T)$ at the full heights $S$ of \code{Shape.weightLog} and keeps the thresholds. On the cover $X$, \code{DegreeTwelveLocal.lean} bounds its rate by a quarter of the sum of the short and long scores; since scores are unit gains, $u=2g_v$, this is half the sum of the two values of $g_v$ in Lean's units, and a quarter of that sum in the units of Equation~(4.9), in which the threshold on $X$ is $1/12$; again the one-layer comparison replaces $g_v$ by $g_1$. The results, as $n\to\infty$, are in Table~\ref{tab:onelayer}.
+not $2g_1(S;q)$. At $q=21/8$ this gives $0.76330\ldots$ and $0.44604\ldots$ for the heights $0$ and $\tfrac12\log 2$, the limits as $M\to\infty$ in Table~\ref{tab:fiber}. The one-layer comparison replaces $g_v(S)$ by $g_1(S;T)$ at the full heights $S$ of \code{Shape.weightLog} and keeps the thresholds. On the cover $X$, \code{DegreeTwelveLocal.lean} bounds its rate by a quarter of the sum of the short and long scores; since scores are unit gains, this is half the sum of the two values of $g_v$ in Lean's units, and a quarter of that sum in the units of Equation~(4.9), in which the threshold on $X$ is $1/12$. The results as $n\to\infty$ are in Table~\ref{tab:onelayer}.
 
 \begin{table}[ht]
 \centering
@@ -388,7 +373,7 @@ Cover $X$ & quarter of the sum of short and long flags & $\dfrac14-\dfrac18\sqrt
 \label{tab:onelayer}
 \end{table}
 
-On \code{Fiber.three}, on \code{Fiber.six} (cover $D$) and on the cover $X$, the one-layer supremum lies strictly below the threshold. On \code{Fiber.four} the situation is different: the supremum equals the threshold $1/2$ and is not attained, so the obstruction there is an unattained limiting value rather than a strictly positive shortfall. For $T>2$ the maximum is $0.47899\ldots$, near $T\approx 3.18$, but this is only a local maximum. All four statements are proved analytically in Proposition~\ref{prop:onelayer}. In all four cases, a one-layer estimate of this form does not clear the threshold that the two-layer estimates of \cite{OAI} and of Lean clear. We did not independently recompute the optimized two-layer limits, and we do not report them. None of these observations proves that no elementary argument exists; they indicate where, in this architecture, non-elementary input enters.
+On \code{Fiber.three}, on \code{Fiber.six} (cover $D$) and on the cover $X$, the one-layer supremum lies strictly below the threshold. On \code{Fiber.four} the supremum equals the threshold $1/2$ and is not attained. For $T>2$ the maximum is $0.47899\ldots$, near $T\approx 3.18$, but this is only a local maximum. All four statements are proved in Proposition~\ref{prop:onelayer}. In all four cases a one-layer estimate of this form does not clear the threshold that the two-layer estimates of \cite{OAI} and of Lean clear. The optimized two-layer limits were not independently recomputed and are not reported. None of these observations proves that no elementary argument exists; they indicate where, in this architecture, non-elementary input enters.
 
 \begin{proposition}[One-layer limits on the four covers]
 \label{prop:onelayer}
@@ -417,7 +402,7 @@ and the supremum is attained;
 \end{proposition}
 
 \begin{proof}
-Write $t=\sqrt T$, so $t>1$. Since $T>1$, we have $-\tfrac12\log T<0$, so $S_{\mathrm{eff}}=S$ for each of the flag heights $0$, $\tfrac12\log 2$, $S_{\mathrm{short}}$ and $S_{\mathrm{long}}$, all of which are nonnegative. Put $\alpha=e^{-S_{\mathrm{short}}}=\bigl(\tfrac34\bigr)^{1/4}$ and $\beta=e^{-S_{\mathrm{long}}}=12^{-1/4}$. Then $e^{2S_{\mathrm{short}}}=\sqrt{4/3}=2/\sqrt3$ and $e^{2S_{\mathrm{long}}}=\sqrt{12}=2\sqrt3$, so the short flag is active exactly when $T>2/\sqrt3$, equivalently $\alpha t>1$, and the long flag is active exactly when $T>2\sqrt3$, equivalently $\beta t>1$.
+Write $t=\sqrt T$, so $t>1$. Then $-\tfrac12\log T<0$, so $S_{\mathrm{eff}}=S$ for each of the flag heights $0$, $\tfrac12\log 2$, $S_{\mathrm{short}}$ and $S_{\mathrm{long}}$, all of which are nonnegative. Put $\alpha=e^{-S_{\mathrm{short}}}=\bigl(\tfrac34\bigr)^{1/4}$ and $\beta=e^{-S_{\mathrm{long}}}=12^{-1/4}$. Then $e^{2S_{\mathrm{short}}}=2/\sqrt3$ and $e^{2S_{\mathrm{long}}}=2\sqrt3$, so the short flag is active exactly when $T>2/\sqrt3$, equivalently $\alpha t>1$, and the long flag exactly when $T>2\sqrt3$, equivalently $\beta t>1$.
 
 (i) For $T\le 2/\sqrt3$ the gain is $0$. For $T>2/\sqrt3$,
 \[
@@ -498,9 +483,9 @@ where $\tfrac32\sqrt2>2$ because $\tfrac94\cdot 2=\tfrac92>4$, and $2>12^{1/4}$ 
 
 \begin{remark}[The common interval parameter]
 \label{rem:commonT}
-In Proposition~\ref{prop:onelayer} both flags of a cover are evaluated at the same interval parameter $T$. The sources use one order profile per cover. In \cite[Section~4.1]{OAI} the number of layers is given by a single profile, $a_D=2\,\mathbf 1_{[1,2)}+\mathbf 1_{[2,5)}$ on $D$ and $a_X=2\,\mathbf 1_{[1,4)}$ on $X$, and the local gain of Equation~(4.9) integrates $I_{a(z)}(wz)$ against this profile for the flag under consideration; the flag enters through its height $S$ and its weight $w$, and \cite[Section~4.1]{OAI} allows the weight to depend on the place and the mark. The underlying inequality \cite[Theorem~2.1]{OAI31} is likewise stated for data containing a single order profile $a$, a nonnegative integer-valued step function of the frequency. In Lean, \code{Admissible} in \code{Cyclic/BridgeStability.lean} carries one parameter $q$ and requires \code{Credible} at every place for that same $q$, and \code{Fiber.unitGain} evaluates both flags at the same \code{F.q}. These facts concern the profile of the construction as a whole. None of the cited sources states a one-layer optimization with a separate interval for each flag, and none states that such a choice is excluded.
+In Proposition~\ref{prop:onelayer} both flags of a cover are evaluated at the same interval parameter $T$. The sources use one order profile per cover. In \cite[Section~4.1]{OAI} the number of layers is given by a single profile, $a_D=2\,\mathbf 1_{[1,2)}+\mathbf 1_{[2,5)}$ on $D$ and $a_X=2\,\mathbf 1_{[1,4)}$ on $X$, and Equation~(4.9) integrates $I_{a(z)}(wz)$ against this profile; the flag enters through its height $S$ and its weight $w$, and the weight may depend on the place and the mark. The inequality \cite[Theorem~2.1]{OAI31} is likewise stated for a single order profile $a$, a nonnegative integer-valued step function of the frequency. In Lean, \code{Admissible} in \code{Cyclic/BridgeStability.lean} carries one parameter $q$ and requires \code{Credible} at every place for that same $q$, and \code{Fiber.unitGain} evaluates both flags at the same \code{F.q}. None of the cited sources states a one-layer optimization with a separate interval for each flag, and none states that such a choice is excluded.
 
-The distinction matters quantitatively. For a single flag of height $S>0$, the bound $g_1(S;T)\le m$ for $T>e^{2S}$ is equivalent, as in the proof of Proposition~\ref{prop:onelayer}(i), to the nonnegativity of a quadratic whose discriminant vanishes at $m=\tfrac12\bigl(1-\sqrt{1-e^{-2S}}\bigr)$, and, writing $\alpha=e^{-S}\in(0,1)$, the resulting maximizer $t=\alpha/(2m)$ is active, since $\alpha^2>2m$ is equivalent to $\sqrt{1-\alpha^2}>(1-\alpha^2)$, which holds because $0<1-\alpha^2<1$. Hence $\sup_{T>1}g_1(S;T)=\tfrac12\bigl(1-\sqrt{1-e^{-2S}}\bigr)$. If the two flags could be given independent parameters, the relevant quantity on \code{Fiber.six} would therefore be
+For a single flag of height $S>0$, the bound $g_1(S;T)\le m$ for $T>e^{2S}$ is equivalent, as in Proposition~\ref{prop:onelayer}(i), to the nonnegativity of a quadratic whose discriminant vanishes at $m=\tfrac12\bigl(1-\sqrt{1-e^{-2S}}\bigr)$. Writing $\alpha=e^{-S}\in(0,1)$, the maximizer $t=\alpha/(2m)$ is active, since $\alpha^2>2m$ is equivalent to $\sqrt{1-\alpha^2}>(1-\alpha^2)$, which holds because $0<1-\alpha^2<1$. Hence $\sup_{T>1}g_1(S;T)=\tfrac12\bigl(1-\sqrt{1-e^{-2S}}\bigr)$. If the two flags could be given independent parameters, the relevant quantity on \code{Fiber.six} would be
 \[
 \sup_{T_1,T_2>1}\Bigl(g_1(S_{\mathrm{short}};T_1)+g_1(S_{\mathrm{long}};T_2)\Bigr)
 =\frac{1-\sqrt{1-\sqrt3/2}}{2}+\frac{1-\sqrt{1-\sqrt3/6}}{2}
@@ -522,7 +507,7 @@ Give a proof, avoiding the tensor-geometry apparatus of \cite{OAI31}, of the two
 Find an explicit constant $C_0$ and an elementary proof that, for every integer $n\ge 3$, every primitive solution of $x^n+y^n=z^n$ in positive integers satisfies $z^n\le C_0\,\rad(xyz)^{2}$.
 \end{problem}
 
-If Problem~\ref{prob:B} is solved, then $\rad(xyz)\le xyz<z^3$ gives $z^{n-6}<C_0$ (using $\rad(xyz)\le xyz$ and $xy<z^2$). For $n\ge 7$ this bounds $z$, and Lemma~\ref{lem:parity} bounds $n$ for prime $n$, so only finitely many cases remain, which can be reduced to prime exponents and $n=4$ as in Section~\ref{subsec:reduction}. Thus a solution would establish finiteness for $n\ge 7$; the smaller exponents $3\le n\le 6$, and notably $n=5$, would still require separate arguments.
+If Problem~\ref{prob:B} is solved, then $\rad(xyz)\le xyz<z^3$ gives $z^{n-6}<C_0$ (using $\rad(xyz)\le xyz$ and $xy<z^2$). For $n\ge 7$ this bounds $z$, and Lemma~\ref{lem:parity} bounds $n$ for prime $n$, so only finitely many cases remain, which reduce to prime exponents and $n=4$ as in the reduction preceding Proposition~\ref{prop:42}. A solution would establish finiteness for $n\ge 7$; the exponents $3\le n\le 6$, and notably $n=5$, would still require separate arguments.
 
 \begin{problem}[An exponential ceiling with base below two]
 \label{prob:C}
@@ -531,14 +516,14 @@ Find explicit $C>0$ and $0<\delta<2$ and an elementary proof that every primitiv
 
 If Problem~\ref{prob:C} is solved, then Lemma~\ref{lem:parity} gives $2^{p-1}<z\le C(2-\delta)^p$, and $C(2-\delta)^p/2^{p-1}=2C\bigl((2-\delta)/2\bigr)^p\to 0$, so only finitely many primes $p$ remain.
 
-We do not know of progress on any of Problems~\ref{prob:A}--\ref{prob:C}.
+No progress on Problems~\ref{prob:A}--\ref{prob:C} is known to us.
 
 \begin{problem}[Independent interval parameters]
 \label{prob:D}
 Determine whether the spectral height inequality admits a one-layer specialization with independently chosen interval parameters for the short and long flags of the degree-six cover, while retaining the applicable global height estimate and normalization.
 \end{problem}
 
-Remark~\ref{rem:commonT} shows that on \code{Fiber.six} the independent one-layer supremum is $0.3952869\ldots>1/3$, about $18.59\%$ above the threshold, whereas the common-interval supremum is $0.32079\ldots<1/3$. This quantitative gap motivates Problem~\ref{prob:D}. A positive answer would remove this specific numerical obstruction; further work would still be needed to obtain an effective height bound. The cited sources use one order profile per cover, but we have not determined whether a construction with separate profiles for the two flags is compatible with them.
+Remark~\ref{rem:commonT} shows that on \code{Fiber.six} the independent one-layer supremum is $0.3952869\ldots>1/3$, about $18.59\%$ above the threshold, whereas the common-interval supremum is $0.32079\ldots<1/3$. A positive answer to Problem~\ref{prob:D} would remove this numerical obstruction; an effective height bound would still require further work. The cited sources use one order profile per cover; whether separate profiles for the two flags are compatible with them has not been determined.
 
 \appendix
 \section{Historical observations}
@@ -546,72 +531,37 @@ Remark~\ref{rem:commonT} shows that on \code{Fiber.six} the independent one-laye
 
 The only work of Fermat cited in \cite{OAI} is \cite{Fermat}, referenced as \cite[Observation XLV, pp.~340--341]{Fermat} in the proof of Lemma~9.2, for the descent showing that a right triangle with square area does not exist; equivalently, $s^4-t^4$ is not a nonzero square. The preprint draws no conclusion about Fermat's general margin note.
 
-The margin note itself is external to \cite{OAI}. It is Observation~II in the edition of Diophantus's \emph{Arithmetica} published by Fermat's son in 1670, asserting that a cube cannot be split into two cubes, a fourth power into two fourth powers, and likewise for higher powers, and that he had found a truly marvelous proof which the margin could not contain. Fermat's surviving correspondence contains challenges about cubes and fourth powers; in particular, the \emph{Relation des nouvelles d\'ecouvertes en la science des nombres} sent to Carcavi in 1659 describes his method of infinite descent and lists results on cubes and fourth powers, without a statement of the general claim. These facts are consistent with the widely held view that the general claim in the margin rested on an extrapolation of descent arguments that Fermat could carry out for small exponents, but they do not establish what argument, if any, he had.
+The margin note is external to \cite{OAI}. It is Observation~II in the edition of Diophantus's \emph{Arithmetica} published by Fermat's son in 1670, asserting that a cube cannot be split into two cubes, a fourth power into two fourth powers, and likewise for higher powers, and that he had found a truly marvelous proof which the margin could not contain. Fermat's surviving correspondence contains challenges about cubes and fourth powers; in particular, the \emph{Relation des nouvelles d\'ecouvertes en la science des nombres} sent to Carcavi in 1659 describes infinite descent and lists results on cubes and fourth powers, without a statement of the general claim. These facts are consistent with the view that the general claim rested on an extrapolation of descent arguments for small exponents, but they do not establish what argument, if any, he had.
 
-Within the framework of \cite{OAI}, the comparison is limited. The endgame of Section~\ref{sec:endgame} uses two ingredients of Fermat's era, the descents for cubes and fourth powers, together with elementary divisibility. The bound $z^n<2^{42}$ that makes this endgame possible is the output of the spectral height inequality, which has no seventeenth-century counterpart known to us. So the note does not support reading OpenAI's proof as a reconstruction of Fermat's argument.
+The endgame of Section~\ref{sec:endgame} uses the descents for cubes and fourth powers, together with elementary divisibility. The bound $z^n<2^{42}$ is the output of the spectral height inequality, which has no seventeenth-century counterpart known to us. The note does not support reading OpenAI's proof as a reconstruction of Fermat's argument.
 
 The dates and attributions in this appendix follow standard secondary accounts and were not checked against the primary manuscripts.
 
 \section{A direct deduction from the public degree-four bound}
 \label{app:direct74}
-The two specializations in Proposition~\ref{prop:fiber} can be bypassed.
-For a primitive solution $x^p+y^p=z^p$ with $p\ge5$ prime, the public
-\code{c4_lt} bound gives $z^p<2^{74}$, since the three terms are
-$4$-full. By the parity bound $z>2^{p-1}$ of Lemma~\ref{lem:parity} we have $p(p-1)<74$.
-Only $5$ and $7$ remain.
+The two specializations in Proposition~\ref{prop:fiber} can be bypassed. For a primitive solution $x^p+y^p=z^p$ with $p\ge5$ prime, the public \code{c4_lt} bound gives $z^p<2^{74}$, since the three terms are $4$-full. Lemma~\ref{lem:parity} then yields $p(p-1)<74$, so only $5$ and $7$ remain.
 
 For each of the pairs
 \[
  (a,d)=(x,z-y),\quad(y,z-x),\quad(z,x+y)
 \]
-write $a^p=dq$. The binomial expansion gives
-$q\equiv p b^{p-1}\pmod d$, where $b=y,x,y$, respectively, and
-$\gcd(b,d)=1$. Thus if $p\nmid a$, then $\gcd(d,q)=1$ and $d$ is a
-$p$th power. If $p\mid a$, then $p\mid d$ by reduction modulo $p$.
-In this case $q\equiv p b^{p-1}\pmod{p^2}$ by the same expansion, so
+write $a^p=dq$. The binomial expansion gives $q\equiv p b^{p-1}\pmod d$, where $b=y,x,y$ respectively and $\gcd(b,d)=1$. If $p\nmid a$, then $\gcd(d,q)=1$ and $d$ is a $p$th power. If $p\mid a$, then $p\mid d$ by reduction modulo $p$, and $q\equiv p b^{p-1}\pmod{p^2}$, so
 \[
  v_p(d)=p\,v_p(a)-1.
 \]
 
 \paragraph{Exponent five.}
-Here $z\le28526$. The nonzero fifth powers modulo $25$ are
-$\pm1,\pm7$, so exactly one base is divisible by $5$.
-For the corresponding pair, $625\mid d$.
-In fact $25\mid a$. To see this, suppose first that $5\mid x$,
-interchanging $x,y$ if necessary. Since $5\nmid y$ and $5\nmid z$,
-both $z-x$ and $x+y$ are fifth powers, and they are nonzero and
-congruent modulo $5$, hence congruent modulo $25$ because the four
-nonzero fifth-power residues are distinct modulo $5$. Their difference
-$z-y-2x$ is therefore divisible by $25$, as is $z-y$ since
-$625\mid d=z-y$, proving $25\mid x$.
-If $5\mid z$, then $5\nmid x$ and $5\nmid y$, so $z-y$ and $z-x$ are
-fifth powers that are nonzero and negatives of one another modulo $5$,
-hence modulo $25$. Adding $x+y$ to their sum gives $25\mid 2z$
-since $625\mid d=x+y$, proving $25\mid z$. In either case $5^9\mid d$,
-impossible since $0<d<2z\le57052$.
+Here $z\le28526$. The nonzero fifth powers modulo $25$ are $\pm1,\pm7$, so exactly one base is divisible by $5$. For the corresponding pair, $625\mid d$. In fact $25\mid a$. Suppose first that $5\mid x$, interchanging $x,y$ if necessary. Since $5\nmid y$ and $5\nmid z$, both $z-x$ and $x+y$ are fifth powers, nonzero and congruent modulo $5$, hence congruent modulo $25$ because the four nonzero fifth-power residues are distinct modulo $5$. Their difference $z-y-2x$ is therefore divisible by $25$, as is $z-y$ since $625\mid d=z-y$, so $25\mid x$. If $5\mid z$, then $5\nmid x$ and $5\nmid y$, so $z-y$ and $z-x$ are fifth powers, nonzero and negatives of one another modulo $5$, hence modulo $25$. Adding $x+y$ to their sum gives $25\mid 2z$ since $625\mid d=x+y$, so $25\mid z$. In either case $5^9\mid d$, impossible since $0<d<2z\le57052$.
 
 \paragraph{Exponent seven.}
-Here $z\le1521$. Since $7^6>2z$, none of the bases is divisible by $7$.
-Thus $z-x,z-y,x+y$ are seventh powers. The first two are distinct
-(otherwise coprimality gives $x=y=1$) and less than $z$; since
-$3^7=2187>1521\ge z$, they are $1$ and $128$.
-Consequently $128<z<x+y<3042$, forcing $x+y=2187$ because
-$4^7=16384>3042$.
-It follows that $2z=1+128+2187=2316$. Thus $z$ and $z-128$ are
-both even, contradicting coprimality.
+Here $z\le1521$. Since $7^6>2z$, none of the bases is divisible by $7$, so $z-x$, $z-y$ and $x+y$ are seventh powers. The first two are distinct (otherwise coprimality gives $x=y=1$) and less than $z$; since $3^7=2187>1521\ge z$, they are $1$ and $128$. Thus $128<z<x+y<3042$, forcing $x+y=2187$ because $4^7=16384>3042$. Hence $2z=1+128+2187=2316$, so $z$ and $z-128$ are both even, contradicting coprimality.
 
 \paragraph{Scope of verification.}
-The companion file \code{Direct74.lean} derives the ceiling from
-\code{Global Shape.Local} using the public rational bounds and proves
-both exceptional cases. The reduction for $p\ge11$ above uses the
-parity bound of Lemma~\ref{lem:parity}.
+The companion file \code{Direct74.lean} derives the ceiling from \code{Global Shape.Local} using the public rational bounds and proves both exceptional cases. The reduction for $p\ge11$ uses Lemma~\ref{lem:parity}.
 
 \section{How weak a height bound would suffice?}
 \label{app:threshold}
-Let $x^p+y^p=z^p$ be a hypothetical solution in pairwise coprime positive
-integers, with $p\ge5$ prime. Set $T=z^p$. The following elementary argument
-gives a \emph{lower} bound on $T$. It specifies a target for an independent
-upper estimate. No upper estimate for $T$ is assumed in the argument.
+Let $x^p+y^p=z^p$ be a hypothetical solution in pairwise coprime positive integers, with $p\ge5$ prime, and set $T=z^p$. The argument below gives a lower bound on $T$, hence a target for an independent upper estimate. No upper estimate for $T$ is assumed.
 
 \begin{proposition}\label{prop:targets}
 Put $D_p=\min\{(6p+1)^p,p^{2p-1}\}$. Then
@@ -623,116 +573,58 @@ suffice to finish the proof for all these primes.
 \end{proposition}
 
 \paragraph{Factorization.}
-Permute the signed bases $x,y,-z$ as $A,B,C$. Write
-$D=B+C$ and $Q=(B^p+C^p)/D$, so $DQ=-A^p$.
-None of the pair sums vanishes. Expansion about $C=-B$ gives
-$Q\equiv pB^{p-1}\pmod D$. Since $\gcd(B,D)=1$,
-only $p$ can divide both $D$ and $Q$. Also $D\equiv-A\pmod p$.
-If $p\nmid A$, both $D$ and $Q$ are signed $p$th powers, and
-the $p$th root of $D$ divides $A$. If $p\mid A$, expansion gives
-$Q\equiv pB^{p-1}\pmod{p^2}$, since the coefficient of $D$ is divisible
-by $p$ and $p\mid D$. Thus
+Permute the signed bases $x,y,-z$ as $A,B,C$. Write $D=B+C$ and $Q=(B^p+C^p)/D$, so $DQ=-A^p$. None of the pair sums vanishes. Expansion about $C=-B$ gives $Q\equiv pB^{p-1}\pmod D$. Since $\gcd(B,D)=1$, only $p$ can divide both $D$ and $Q$, and $D\equiv-A\pmod p$. If $p\nmid A$, both $D$ and $Q$ are signed $p$th powers, and the $p$th root of $D$ divides $A$. If $p\mid A$, expansion gives $Q\equiv pB^{p-1}\pmod{p^2}$, since the coefficient of $D$ is divisible by $p$ and $p\mid D$. Thus
 \[
  v_p(D)=p\,v_p(A)-1,\qquad pD\ \text{is a signed }p\text{th power}.
 \]
-The latter assertion follows by considering every prime other than $p$
-in $DQ=-A^p$.
+The latter follows by considering every prime other than $p$ in $DQ=-A^p$.
 
 \paragraph{When $p\mid ABC$.}
-Take $p\mid A$. We have $p^2\mid D$. The other pair sums
-$E=C+A$ and $F=A+B$ are $p$th powers. Since $E+F=D+2A\equiv0\pmod p$,
-their roots are negatives modulo $p$. Raising to the $p$th power
-preserves this relation modulo $p^2$ by the binomial theorem.
-Thus $p^2\mid 2A$, giving $p^{2p-1}\mid D$.
-Every absolute pair sum is at most $x+y$ because $z<x+y$.
+Take $p\mid A$. Then $p^2\mid D$. The other pair sums $E=C+A$ and $F=A+B$ are $p$th powers. Since $E+F=D+2A\equiv0\pmod p$, their roots are negatives modulo $p$, and the binomial theorem preserves this relation modulo $p^2$. Thus $p^2\mid 2A$, so $p^{2p-1}\mid D$. Every absolute pair sum is at most $x+y$ because $z<x+y$.
 
 \paragraph{When $p\nmid ABC$.}
-Write $z-y=r^p$, $z-x=s^p$ and $x+y=t^p$ with positive
-$r,s<t$. Then $r\mid x$, $s\mid y$, $t\mid z$. For every integer $n$,
-$n^p\equiv n\pmod{6p}$ by reduction modulo $2,3,p$. Hence
-$x+y\equiv z$ and $(r,s,t)\equiv(x,y,z)\pmod{6p}$.
-In particular $6p\mid r+s-t$.
+Write $z-y=r^p$, $z-x=s^p$ and $x+y=t^p$ with positive $r,s<t$. Then $r\mid x$, $s\mid y$, $t\mid z$. For every integer $n$, $n^p\equiv n\pmod{6p}$ by reduction modulo $2,3,p$. Hence $x+y\equiv z$ and $(r,s,t)\equiv(x,y,z)\pmod{6p}$, so $6p\mid r+s-t$.
 
-We cannot have $r+s=t$. Precisely one of $r,s,t$ is even.
-If $r$ is even, then
+One cannot have $r+s=t$. Precisely one of $r,s,t$ is even. If $r$ is even, then
 \[
  2x/r=r^{p-1}+(t^p-s^p)/(t-s).
 \]
-The left side is even and the right side odd, as the quotient is a sum
-of $p$ odd terms. The case of even $s$ is symmetric. If $t$ is even,
-$2z/t=t^{p-1}+(r^p+s^p)/(r+s)$ gives the same contradiction.
-Consequently $6p\le |r+s-t|<t$, proving the first assertion.
+The left side is even and the right side odd, as the quotient is a sum of $p$ odd terms. The case of even $s$ is symmetric. If $t$ is even, $2z/t=t^{p-1}+(r^p+s^p)/(r+s)$ gives the same contradiction. Consequently $6p\le |r+s-t|<t$.
 
 \paragraph{The size comparison.}
-Strict convexity gives $T>(x+y)^p/2^{p-1}$, since $x=y$ would force
-$x=y=1$ and $z^p=2$. Also $D_p>2(3p)^p$: the first entry has this
-property immediately, and the second follows from
-$p^{p-1}/3^p\ge 5^4/3^5>2$. Thus $z>D_p/2>(3p)^p$.
-For $p=5$, $D_5=5^9$ and $5^{45}>2^{104}$ (use $5^{16}>2^{37}$
-and $5^{13}>2^{30}$). For $p\ge7$, both entries in $D_p$ exceed
-$2^{35}$, so $T>2^{34p}$. This proves Proposition~\ref{prop:targets}.
+Strict convexity gives $T>(x+y)^p/2^{p-1}$, since $x=y$ would force $x=y=1$ and $z^p=2$. Also $D_p>2(3p)^p$: the first entry immediately, and the second from $p^{p-1}/3^p\ge 5^4/3^5>2$. Thus $z>D_p/2>(3p)^p$. For $p=5$, $D_5=5^9$ and $5^{45}>2^{104}$ (from $5^{16}>2^{37}$ and $5^{13}>2^{30}$). For $p\ge7$, both entries in $D_p$ exceed $2^{35}$, so $T>2^{34p}$. This proves Proposition~\ref{prop:targets}.
 
 \subsection*{A hand calculation raising the target to $2^{186}$}
-Only $p=5$ needs improvement. The nonzero fifth powers modulo $25$
-are $\pm1,\pm7$, and no two sum to another member of the set.
-Hence $5\mid A$ after permutation. Continue to use
-$D=B+C$, $E=C+A$, $F=A+B$. The identity to be tested is
+Only $p=5$ needs improvement. The nonzero fifth powers modulo $25$ are $\pm1,\pm7$, and no two sum to another member of the set, so $5\mid A$ after permutation. Continue to use $D=B+C$, $E=C+A$, $F=A+B$. The identity to be tested is
 \[
  P_p(D,E,F):=(E+F-D)^p+(D+F-E)^p+(D+E-F)^p=0,
 \]
 because the three bases are $2A,2B,2C$.
 
-Suppose $11\nmid D$. Dividing all three arguments by $5D$ modulo $11$
-preserves the equation by homogeneity. Since $5D,E,F$ are fifth powers,
-the new arguments are $d=5^{-1}=-2$ and $e,f\in\{-1,0,1\}$.
-The six unordered pairs give
+Suppose $11\nmid D$. Dividing all three arguments by $5D$ modulo $11$ preserves the equation by homogeneity. Since $5D$, $E$ and $F$ are fifth powers, the new arguments are $d=5^{-1}=-2$ and $e,f\in\{-1,0,1\}$. The six unordered pairs give
 \[
 \begin{array}{c|rrrrrr}
 (e,f)&(-1,-1)&(-1,0)&(-1,1)&(0,0)&(0,1)&(1,1)\\ \hline
 P_5(-2,e,f)\bmod11&2&10&9&1&10&3
 \end{array}
 \]
-None is zero. Therefore $11\mid D$ and, since $5D$ is a fifth power,
-$11^5\mid D$. This gives
+None is zero. Therefore $11\mid D$ and, since $5D$ is a fifth power, $11^5\mid D$. This gives
 \[
  x+y\ge |D|\ge 5^9 11^5=314\,552\,734\,375>2^{38}.
 \]
-Consequently $T>2^{5\cdot38-4}=2^{186}$. Together with the preceding
-estimate for $p\ge7$, this proves that the single upper estimate
-$T\le2^{186}$ would suffice. There is no search over candidate solutions.
+Consequently $T>2^{5\cdot38-4}=2^{186}$. Together with the estimate for $p\ge7$, the single upper estimate $T\le2^{186}$ would suffice. There is no search over candidate solutions.
 
 \paragraph{Historical context.}
-The factorization into $r,s,t$ is classical; see Ribenboim
-\cite[Lecture~XI, \S1]{Ribenboim}.
-The use of auxiliary primes to force a large sum or difference is also
-classical; Laubenbacher and Pengelley \cite[\S4.2.3]{LP}
-discuss Legendre's factors $11,71,101$ at exponent five.
-The direct test above does not infer divisibility of a specific pair
-sum merely from divisibility of the product of the bases.
+The factorization into $r,s,t$ is classical; see Ribenboim \cite[Lecture~XI, \S1]{Ribenboim}. Auxiliary primes forcing a large sum or difference are likewise classical; Laubenbacher and Pengelley \cite[\S4.2.3]{LP} discuss Legendre's factors $11,71,101$ at exponent five. The direct test above does not infer divisibility of a specific pair sum merely from divisibility of the product of the bases.
 
 \subsection*{An optional finite certificate raising the target to $2^{655}$}
-This strengthening uses finite residue checks. It is separate from
-the hand calculation and is unnecessary for the $2^{186}$ target.
+This strengthening uses finite residue checks. It is separate from the hand calculation and is unnecessary for the $2^{186}$ target.
 
-For primes $p,q$ put $S=\{u^p:u\in\mathbb F_q\}$ and
-$S^*=S\setminus\{0\}$. At $(p,q)=(5,11),(7,29)$ the sets $S^*$
-are respectively $\{\pm1\}$ and $\{\pm1,\pm12\}$. In each case
-$p\notin S$, no two elements of $S^*$ sum to $1$ modulo $q$,
-and raising to the $p$th power permutes $S^*$.
+For primes $p,q$ put $S=\{u^p:u\in\mathbb F_q\}$ and $S^*=S\setminus\{0\}$. At $(p,q)=(5,11),(7,29)$ the sets $S^*$ are respectively $\{\pm1\}$ and $\{\pm1,\pm12\}$. In each case $p\notin S$, no two elements of $S^*$ sum to $1$ modulo $q$, and raising to the $p$th power permutes $S^*$.
 
-Suppose $p\nmid ABC$. If all three bases were nonzero modulo $q$,
-division of the signed equation by one term would give two nonzero
-$p$th powers summing to $1$. Hence we may take $q\mid A$. Now $E,F$ are
-$p$th powers and reduce to $C,B$, respectively. Thus $B,-C\in S^*$.
-Since $B^p=(-C)^p$ modulo $q$, injectivity on $S^*$ gives $q\mid D$.
-But $Q\equiv pB^{p-1}\pmod q$ is a nonzero $p$th power, as is
-$B^{p-1}$. This contradicts $p\notin S$. Thus $p\mid ABC$.
+Suppose $p\nmid ABC$. If all three bases were nonzero modulo $q$, division of the signed equation by one term would give two nonzero $p$th powers summing to $1$. Hence we may take $q\mid A$. Now $E,F$ are $p$th powers and reduce to $C,B$ respectively, so $B,-C\in S^*$. Since $B^p=(-C)^p$ modulo $q$, injectivity on $S^*$ gives $q\mid D$. But $Q\equiv pB^{p-1}\pmod q$ is a nonzero $p$th power, as is $B^{p-1}$, contradicting $p\notin S$. Thus $p\mid ABC$.
 
-Permute again so that $p\mid A$ and use the \emph{same} $D=B+C$
-for every auxiliary prime in the corresponding row group below.
-If $q\nmid D$, divide the three arguments of $P_p$ by $pD$.
-Then $d=p^{-1}\bmod q$ and $e,f\in S$.
-The following counts include zero and use ordered pairs.
+Permute again so that $p\mid A$ and use the same $D=B+C$ for every auxiliary prime in the corresponding row group below. If $q\nmid D$, divide the three arguments of $P_p$ by $pD$. Then $d=p^{-1}\bmod q$ and $e,f\in S$. The following counts include zero and use ordered pairs.
 \[
 \begin{array}{rrr|rr}
 p&q&d&|S|^2&\#\{(e,f)\in S^2:P_p(d,e,f)\equiv0\pmod q\}\\ \hline
@@ -744,44 +636,25 @@ p&q&d&|S|^2&\#\{(e,f)\in S^2:P_p(d,e,f)\equiv0\pmod q\}\\ \hline
 7&71&61&121&0
 \end{array}
 \]
-Every zero count forces $q^p\mid D$. Thus with $Q_p$ the product
-of the listed primes for exponent $p$,
+Every zero count forces $q^p\mid D$. With $Q_p$ the product of the listed primes for exponent $p$,
 \[
  T>\frac{(p^{2p-1}Q_p^p)^p}{2^{p-1}}.
 \]
-The right side lies strictly between $2^{655}$ and $2^{656}$ for
-$p=5$ and exceeds $2^{788}$ for $p=7$. For $p\ge11$,
-$D_p\ge\min(67^{11},11^{21})>2^{66}$, so $T>2^{65p}>2^{655}$.
-Thus $655$ is the largest whole-number exponent certified by this
-particular comparison. It is not a universal optimum.
+The right side lies strictly between $2^{655}$ and $2^{656}$ for $p=5$ and exceeds $2^{788}$ for $p=7$. For $p\ge11$, $D_p\ge\min(67^{11},11^{21})>2^{66}$, so $T>2^{65p}>2^{655}$. Thus $655$ is the largest whole-number exponent certified by this comparison. It is not a universal optimum.
 
 \paragraph{Verification scope.}
-\code{CeilingChecks.lean} checks the finite-field tests by reduction
-of natural numbers and the stated numerical comparisons in Lean 4.34.1.
-The arguments linking the checks to the Diophantine equation are given
-above in ordinary mathematical prose. The certificate does not prove
-an upper bound.
+\code{CeilingChecks.lean} checks the finite-field tests by reduction of natural numbers and the stated numerical comparisons in Lean 4.34.1. The arguments linking the checks to the Diophantine equation are given above. The certificate does not prove an upper bound.
 
 \subsection*{What remains to be proved}
-A bound on hypothetical Fermat solutions alone is logically as hard
-as the corresponding nonexistence assertion once the bound contradicts
-the lower estimate. To state a separate problem, let $U+V=T$ be any
-primitive sum of positive integers and put $R=\operatorname{rad}(UVT)$.
-One possible target, \emph{unproved here}, is
+A bound on hypothetical Fermat solutions alone is logically as hard as the corresponding nonexistence assertion once the bound contradicts the lower estimate. To state a separate problem, let $U+V=T$ be any primitive sum of positive integers and put $R=\operatorname{rad}(UVT)$. One possible target, unproved here, is
 \[
              T\le 2^K R^{3/2}\qquad\text{for $5$-full }U,V,T. \tag{*}
 \]
-A positive integer is $5$-full if every prime dividing it occurs to
-order at least five. One could restrict (*) further to
-$\min(U,V)\ge T^{4/5}$: for $U=x^p,V=y^p,T=z^p$, each difference
-$z^p-x^p,z^p-y^p$ is at least $z^{p-1}$ by factorization.
-Since $R^5\le UVT\le T^3/4$, (*) implies
+One could restrict (*) further to $\min(U,V)\ge T^{4/5}$: for $U=x^p$, $V=y^p$, $T=z^p$, each difference $z^p-x^p$, $z^p-y^p$ is at least $z^{p-1}$ by factorization. Since $R^5\le UVT\le T^3/4$, (*) implies
 \[
  T^{1/10}\le 2^{K-3/5},\qquad T\le 2^{10K-6}.
 \]
-Thus $K=19$ gives $T\le2^{184}$ for the hand proof, and $K=66$
-gives $T\le2^{654}$ with the finite certificate. Neither value of
-$K$ has been established by this reduction.
+Thus $K=19$ gives $T\le2^{184}$ for the hand proof, and $K=66$ gives $T\le2^{654}$ with the finite certificate. Neither value of $K$ has been established by this reduction.
 
 \paragraph{A limitation of the elementary lattice approach.}
 Set $m(N)=N/\operatorname{rad}(N)$ and consider the lattice
@@ -789,29 +662,14 @@ Set $m(N)=N/\operatorname{rad}(N)$ and consider the lattice
  \Lambda=\{(u,v)\in\mathbb Z^2:m(U)\mid u,\ m(V)\mid v,\
                                   m(T)\mid u+v\}.
 \]
-Its index is $\Delta=UVT/R$: the first two conditions give index
-$m(U)m(V)$, and coprimality makes the third condition surjective
-modulo $m(T)$ on that sublattice. The vector $(U,V)$ belongs to
-$\Lambda$. For any vector independent of it, the determinant is a
-nonzero multiple of $\Delta$, hence
+Its index is $\Delta=UVT/R$: the first two conditions give index $m(U)m(V)$, and coprimality makes the third condition surjective modulo $m(T)$ on that sublattice. The vector $(U,V)$ belongs to $\Lambda$. For any vector independent of it, the determinant is a nonzero multiple of $\Delta$, hence
 \[
  \max(|u|,|v|)\ge\frac{|Uv-Vu|}{T}\ge\frac{\Delta}{T}=\frac{UV}{R}.
 \]
-Pigeonholing the points of $\{0,\ldots,\lfloor\sqrt\Delta\rfloor\}^2$
-among the $\Delta$ cosets gives a nonzero vector of maximum norm at
-most $\sqrt\Delta$. But in the restricted range above,
-$\Delta/T^2=UV/(TR)\ge T^{1/5}/2>1$ for $T>32$.
-So every vector found at that scale is parallel to $(U,V)$.
-This rules out that particular argument, without ruling out other
-elementary methods. For related background on the independence issue
-see Pasten \cite{Pasten}.
+Pigeonholing the points of $\{0,\ldots,\lfloor\sqrt\Delta\rfloor\}^2$ among the $\Delta$ cosets gives a nonzero vector of maximum norm at most $\sqrt\Delta$. In the restricted range above, $\Delta/T^2=UV/(TR)\ge T^{1/5}/2>1$ for $T>32$, so every vector found at that scale is parallel to $(U,V)$. This rules out that particular argument, without ruling out other elementary methods. For related background on the independence issue see Pasten \cite{Pasten}.
 
 \paragraph{Why relaxing the ceiling does not fix the one-layer estimate.}
-In the model $j\log T\le(\log T+\log 2)/2+2.020$, the coefficient
-$j-1/2$ must be positive to deduce any upper bound by rearrangement.
-Even the relaxed target $T\le2^{655}$ requires
-$j\ge1/2+(1/2+2.020/\log 2)/655\approx0.505213$ for this calculation.
-The common-interval degree-four supremum $1/2$ still falls short.
+In the model $j\log T\le(\log T+\log 2)/2+2.020$, the coefficient $j-1/2$ must be positive to deduce any upper bound by rearrangement. Even the relaxed target $T\le2^{655}$ requires $j\ge1/2+(1/2+2.020/\log 2)/655\approx0.505213$. The common-interval degree-four supremum $1/2$ still falls short.
 
 \section{AI Methods}
 \label{app:ai-methods}
