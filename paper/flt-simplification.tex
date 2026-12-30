@@ -71,9 +71,8 @@ This note isolates what \cite{OAI} gives for FLT, and records where the argument
 
 \paragraph{Sources.} Theorem, lemma, and section numbers of the preprint refer to \cite{OAI}. Lean module names refer to \code{openai/math} at commit \code{25d68c071b4859f800ddbe07a3d51f37830104d2}.
 
-\paragraph{Conventions.} For a prime $p$ and a nonzero integer $T$, let $\vp{p}(T)$ denote the exponent of $p$ in the prime factorization of $|T|$. We say that $T$ is \emph{$r$-full} if $\vp{p}(T)\ge r$ for every prime $p$ dividing $T$, and that $p$ has \emph{order three} in $T$ if $\vp{p}(T)=3$. For nonzero integers $T_1,T_2,T_3$, we call $T_1+T_2+T_3=0$ a \emph{primitive sum} if the $T_i$ are pairwise coprime. For such a sum we write
+\paragraph{Conventions.} For a prime $p$ and a nonzero integer $T$, let $\vp{p}(T)$ denote the exponent of $p$ in the prime factorization of $|T|$. We say that $T$ is \emph{$r$-full} if $\vp{p}(T)\ge r$ for every prime $p$ dividing $T$, and that $p$ has \emph{order three} in $T$ if $\vp{p}(T)=3$. For nonzero integers $T_1,T_2,T_3$, we call $T_1+T_2+T_3=0$ a \emph{primitive sum} if the $T_i$ are pairwise coprime. For a nonzero integer $T$ we write
 \[
-M=\max_{1\le i\le 3}|T_i|,\qquad
 P(T)=\prod_{\substack{p\ge 5\\ \vp{p}(T)=3}}p.
 \]
 
@@ -84,9 +83,9 @@ The use of AI tools and software in preparing this note is disclosed in Appendix
 \section{Computer-free deduction of Fermat's Last Theorem}
 \label{sec:endgame}
 
-The argument of this section is short. Theorem~1.2 of \cite{OAI} gives $z^p<2^{42}$ for a primitive solution of $x^p+y^p=z^p$ with prime exponent $p\ge 5$, and a four-line parity argument gives $z>2^{p-1}$. Combining them forces $p(p-1)<42$, so the only remaining prime is $p=5$.
+The argument of this section is short. Theorem~1.2 of \cite{OAI} gives $z^p<2^{42}$ for a primitive solution of $x^p+y^p=z^p$ with prime exponent $p\ge 5$, and a four-line parity argument gives $z>2^{p-1}$. Combining them forces $p(p-1)<42$, so $p=5$.
 
-Theorem~1.2 of \cite{OAI} asserts the following. Let $T_1+T_2+T_3=0$ be a primitive sum of $3$-full integers. Then, for $i,j\in\{1,2,3\}$ with $i\ne j$,
+We restate Theorem~1.2 of \cite{OAI} as follows. Let $T_1+T_2+T_3=0$ be a primitive sum of $3$-full integers, and let $M=\max_{1\le i\le 3}|T_i|$. Then, for $i,j\in\{1,2,3\}$ with $i\ne j$,
 \begin{align*}
 M&<2^{65}\,P(T_iT_j)^{37500/5027},\\
 M&<2^{42}\,P(T_1T_2T_3)^{17550000/4362877}.
@@ -97,7 +96,7 @@ In \S2.5 of \cite{OAI}, FLT for $n\ge 4$ is deduced from $M<2^{57}$ and the fini
 
 \subsection{The ceiling \texorpdfstring{$z^n<2^{42}$}{z\textasciicircum n < 2\textasciicircum 42}}
 
-Without loss of generality, we may assume that $x,y,z$ are positive and pairwise coprime and that $n=4$ or $n=p$ is an odd prime. Then $x^n+y^n-z^n=0$ is a primitive sum with $M=z^n$.
+By rearranging terms and factoring out common primes, without loss of generality, we may assume that $x,y,z$ are positive and pairwise coprime and that $n=4$ or $n=p$ is an odd prime. Then $x^n+y^n-z^n=0$ is a primitive sum with $M=z^n$.
 
 \begin{proposition}
 \label{prop:42}
@@ -162,7 +161,7 @@ Now let $n=p\ge 5$ be prime. By Proposition~\ref{prop:42} and Lemma~\ref{lem:par
 \[
 2^{p(p-1)}=\bigl(2^{p-1}\bigr)^{p}<z^p<2^{42},
 \]
-so $p(p-1)<42$. For $p\ge 7$ one has $p(p-1)\ge 7\cdot 6=42$, a contradiction. This leaves $p=5$, where $z^5<2^{42}$.
+so $p(p-1)<42$, hence $p=5$ and $z^5<2^{42}$.
 
 The fifth-power residues modulo $25$ are $0,\pm 1,\pm 7$: $(a+5k)^5\equiv a^5\pmod{25}$, and $a^5$ for $a\in\{0,\pm1,\pm2\}$ gives $0$, $\pm1$, and $\pm 32\equiv\pm 7$. If $5\nmid xyz$, then $x^5+y^5\equiv z^5\pmod{25}$ with all three terms in $\{\pm1,\pm7\}$. The sumset
 \[
@@ -193,7 +192,7 @@ The case $p=5$ was settled by Dirichlet and Legendre in 1825; the argument above
 The bound of Proposition~\ref{prop:42} can be sharpened from the estimates of \cite{OAI} on its degree-$12$ cover $X$, without the cover $D$.
 
 \paragraph{Imported notation from \cite{OAI}.}
-Write $A=B+C$ for a primitive sum, with normalized magnitudes $(a,b,c)=(|A|,|B|,|C|)/M$, and $a_T=|T|/M$. To measure $T$ on $X$ one takes $A=\pm T$, so that $B$ and $C$ are the other two terms, and $BC$ denotes their product. In \cite[\S7.2]{OAI}, $\sigma(T)=3\log P(T)$, the sum of $3\log p$ over the primes $p\ge 5$ of order three in $T$, and pairwise coprimality gives $\Sigma=\sigma(T_1T_2T_3)=\sum_i\sigma(T_i)$. Before Equation~(3.5), $s=b+c$, $q=2(\sqrt b+\sqrt c)$, $x_\pm=s\pm\sqrt{s^2-a^2}$, and $Z_Q(y)$ (for $Q>0$, $y\ge 0$) is the unique positive root of $Z^3=3yZ+Q$. The archimedean term on $X$ is
+Write $A=B+C$ for a primitive sum, and let $M=\max\{|A|,|B|,|C|\}$, with normalized magnitudes $(a,b,c)=(|A|,|B|,|C|)/M$ and $a_T=|T|/M$. To measure $T$ on $X$ one takes $A=\pm T$, so that $B$ and $C$ are the other two terms, and $BC$ denotes their product. In \cite[\S7.2]{OAI}, $\sigma(T)=3\log P(T)$, the sum of $3\log p$ over the primes $p\ge 5$ of order three in $T$, and pairwise coprimality gives $\Sigma=\sigma(T_1T_2T_3)=\sum_i\sigma(T_i)$. Before Equation~(3.5), $s=b+c$, $q=2(\sqrt b+\sqrt c)$, $x_\pm=s\pm\sqrt{s^2-a^2}$, and $Z_Q(y)$ (for $Q>0$, $y\ge 0$) is the unique positive root of $Z^3=3yZ+Q$. The archimedean term on $X$ is
 \[
 R_X^*(a,b,c)=\tfrac14\sum_{\pm}\log Z_q\bigl(x_\pm^{1/3}\bigr).
 \]
