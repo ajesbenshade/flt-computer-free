@@ -189,14 +189,14 @@ The case $p=5$ was settled by Dirichlet and Legendre in 1825; the argument above
 \section{Refined height bound \texorpdfstring{$z^n<2^{36}$}{z\textasciicircum n < 2\textasciicircum 36} from the cover \texorpdfstring{$X$}{X}}
 \label{sec:refined}
 
-The bound of Proposition~\ref{prop:42} can be sharpened from the estimates of \cite{OAI} on its degree-$12$ cover $X$, without the cover $D$.
+The estimates of \cite{OAI} on the degree-$12$ cover $X$ give $z^n<2^{36}$, without the cover $D$.
 
 \paragraph{Imported notation from \cite{OAI}.}
-Write $A=B+C$ for a primitive sum, and let $M=\max\{|A|,|B|,|C|\}$, with normalized magnitudes $(a,b,c)=(|A|,|B|,|C|)/M$ and $a_T=|T|/M$. To measure $T$ on $X$ one takes $A=\pm T$, so that $B$ and $C$ are the other two terms, and $BC$ denotes their product. In \cite[\S7.2]{OAI}, $\sigma(T)=3\log P(T)$, the sum of $3\log p$ over the primes $p\ge 5$ of order three in $T$, and pairwise coprimality gives $\Sigma=\sigma(T_1T_2T_3)=\sum_i\sigma(T_i)$. Before Equation~(3.5), $s=b+c$, $q=2(\sqrt b+\sqrt c)$, $x_\pm=s\pm\sqrt{s^2-a^2}$, and $Z_Q(y)$ (for $Q>0$, $y\ge 0$) is the unique positive root of $Z^3=3yZ+Q$. The archimedean term on $X$ is
+Write $A=B+C$ for a primitive sum, and let $M=\max\{|A|,|B|,|C|\}$, with normalized magnitudes $(a,b,c)=(|A|,|B|,|C|)/M$ and $a_T=|T|/M$. To measure $T$ on $X$ one takes $A=\pm T$, so that $B$ and $C$ are the other two terms, and $BC$ denotes their product. In \cite[\S7.2]{OAI}, $\sigma(T)=3\log P(T)$, and pairwise coprimality gives $\Sigma=\sigma(T_1T_2T_3)=\sum_i\sigma(T_i)$. Before Equation~(3.5), $s=b+c$, $q=2(\sqrt b+\sqrt c)$, $x_\pm=s\pm\sqrt{s^2-a^2}$, and $Z_Q(y)$ (for $Q>0$, $y\ge 0$) is the unique positive root of $Z^3=3yZ+Q$. The archimedean term on $X$ is
 \[
 R_X^*(a,b,c)=\tfrac14\sum_{\pm}\log Z_q\bigl(x_\pm^{1/3}\bigr).
 \]
-In \S7.1, $G_4=G(4)=0.10729$ and $\Delta=G_4-\tfrac1{12}$; in \S7.2, $G_3=G(3)=0.10009$, $d=G_4-G_3=0.00720$, and $z=1/24$. In Equation~(7.2) we write the last coefficient as $\zeta$ (written $z$ in \cite{OAI}, renamed here to avoid collision with the Fermat variable $z$). Lemma~7.1 allows $C_X=0.31050-0.0945\cdot\mathbf 1_{2\mid T}$, and $C_X=0.224$ if neither of the other two terms has order three at $2$. By Equation~(4.5), $\lambda_v$ is the local loss, relative to the target rate, at the places $v$, averaged over the fibre; $\lambda_2$ and $\lambda_3$ are the losses above $2$ and above $3$. Finally $f_X=-0.31891$ is the upper bound in Equation~(4.4) for the archimedean contribution of the order profile on $X$.
+In \S7.1, $G_4=G(4)=0.10729$ and $\Delta=G_4-\tfrac1{12}$; in \S7.2, $G_3=G(3)=0.10009$, $d=G_4-G_3=0.00720$, and $z=1/24$. In Equation~(7.2) we write that last coefficient as $\zeta$. Lemma~7.1 allows $C_X=0.31050-0.0945\cdot\mathbf 1_{2\mid T}$, and $C_X=0.224$ if neither of the other two terms has order three at $2$. By Equation~(4.5), $\lambda_v$ is the local loss, relative to the target rate, at the places $v$, averaged over the fibre; $\lambda_2$ and $\lambda_3$ are the losses above $2$ and above $3$. Finally $f_X=-0.31891$ is the upper bound in Equation~(4.4) for the archimedean contribution of the order profile on $X$.
 
 \begin{proposition}[Cover-$X$ refinement]
 \label{prop:36}
@@ -204,7 +204,7 @@ Assume Lemmas~6.2, 6.5, 7.1 and 7.2 of \cite{OAI}. Let $n\ge 4$ and let $x,y,z$ 
 \end{proposition}
 
 \begin{proof}
-As in Proposition~\ref{prop:42}, all three terms of $x^n+y^n-z^n=0$ are $n$-full with $n\ge 4$, so no term has a prime of order exactly three and $\Sigma=\sigma(T)=0$. Measure $T=z^n$ on $X$, so $a_T=1$. Write $H=\log M=\log z^n$; then $\Delta=G_4-\tfrac1{12}=0.0239566\ldots$. Lemma~7.1, Equation~(7.2), of \cite{OAI} gives
+As in Proposition~\ref{prop:42}, all three terms of $x^n+y^n-z^n=0$ are $n$-full with $n\ge 4$, so no term has a prime of order exactly three and $\Sigma=\sigma(T)=0$. Measure $T=z^n$ on $X$, so $a_T=1$. Write $H=\log M=\log z^n$; then $\Delta=0.0239566\ldots$. Lemma~7.1, Equation~(7.2), of \cite{OAI} gives
 \[
 \Delta H<\zeta\Sigma-(\zeta-d)\sigma(T)+R_X^*(a_T,b,c)+C_X-G_4\log a_T=R_X^*(1,b,c)+C_X .
 \]
@@ -212,7 +212,7 @@ The other two normalized magnitudes satisfy $b+c=1$, hence $x_\pm=1$ and $q=2(\s
 \[
 R_X^*(1,b,c)\le\tfrac12\log Z_{2\sqrt2}(1)<\tfrac12\log 2.087=0.36786\ldots<0.368 .
 \]
-Neither of the other two terms has order three at $2$, so Lemma~7.1 allows $C_X=0.224$. The value is justified through Lemmas~6.2 and~6.5: $\lambda_2\le 1/6$ unless $v_2(BC)=3$, and $\lambda_3\le 5/36$, giving
+Neither of the other two terms has order three at $2$, so Lemma~7.1 allows $C_X=0.224$. By Lemmas~6.2 and~6.5, $\lambda_2\le 1/6$ unless $v_2(BC)=3$, and $\lambda_3\le 5/36$, giving
 \[
 \bigl(\tfrac14+\tfrac5{36}\bigr)\log 3+f_X+\tfrac16\log 2=0.22385\ldots<0.224.
 \]
@@ -227,7 +227,7 @@ so $z^n=e^H<2^{36}$.
 \label{rem:36}
 Proposition~\ref{prop:36} uses only the cover $X$ and bypasses the cover $D$, Equations~(7.1) and~(7.3), and the case split on $a\le 1/6$ in \S7 of \cite{OAI}. It is not taken from Lean's \code{Cyclic/DegreeTwelve.lean}, which states the looser inequality $0.2001\log T\le 4.39+\log(\sqrt N+\sqrt Q)/3$ under $60\le\log\mathrm{Ht}$, with conclusions $M<2^{206}$ and $M<2^{191}$. That module is a parameter of \code{Pair.exclude} for the signature $(3,5,5)$; the equal-exponent cases $p\ge 5$ of Lean's FLT proof use \code{Fiber.four}. With the general value $C_X=0.31050$ the same computation gives $H<(0.368+0.31050)/\Delta=28.3219\ldots<40.860\log 2$, hence $z^n<2^{41}$.
 
-Theorem~\ref{thm:endgame} rests only on Proposition~\ref{prop:42}, whose sole input is the second inequality of Theorem~1.2. The refinement does not change its logic. For $p=5$, $z^5<2^{36}=68{,}719{,}476{,}736$ together with $147^5=68{,}641{,}485{,}507$ and $148^5=71{,}008{,}211{,}968$ gives $z\le 147$. The proof of Theorem~\ref{thm:endgame} does not need this: for $5\mid x$ it already uses $z>625$, and for $5\mid z$ it compares $5^{20}/16$ with $2^{42}$.
+Theorem~\ref{thm:endgame} uses only Proposition~\ref{prop:42}, whose sole input is the second inequality of Theorem~1.2. For $p=5$, $z^5<2^{36}=68{,}719{,}476{,}736$ together with $147^5=68{,}641{,}485{,}507$ and $148^5=71{,}008{,}211{,}968$ gives $z\le 147$. The proof of Theorem~\ref{thm:endgame} does not need this: for $5\mid x$ it already uses $z>625$, and for $5\mid z$ it compares $5^{20}/16$ with $2^{42}$.
 \end{remark}
 
 \section{Comparison with the Lean 4 formalization}
@@ -237,11 +237,11 @@ In \cite[\S3]{OAI}, a primitive sum $A=B+C$ is the point $-B/C$ of the projectiv
 
 \subsection{Two routes to FLT}
 
-The file \code{OAI/NumberTheory/Beal/FermatLastTheorem.lean} deduces \code{FermatLastTheorem} from \code{BealConjecture.beal_conjecture}, using Mathlib's reduction to coprime bases. The exponent is reduced by \code{shrink} in \code{Signatures.lean} to $4$ or an odd prime, and for equal exponents the proof uses only the following exits.
+The file \code{OAI/NumberTheory/Beal/FermatLastTheorem.lean} deduces \code{FermatLastTheorem} from \code{BealConjecture.beal_conjecture}, using Mathlib's reduction to coprime bases. The exponent is reduced by \code{shrink} in \code{Signatures.lean} to $4$ or an odd prime. For equal exponents the proof uses only the following exits.
 \begin{itemize}
-\item For reduced exponent $3$, \code{SmallSignatures.exclude333} invokes Mathlib's \newline \code{fermatLastTheoremThree}.
+\item For reduced exponent $3$, \code{SmallSignatures.exclude333} invokes Mathlib's \code{fermatLastTheoremThree}.
 \item For reduced exponent $4$, \code{Pair.four} in \code{Pair.lean} invokes Mathlib's \code{fermatLastTheoremFour}.
-\item For reduced exponent $p\ge 5$, \code{Pair.allFour} applies \code{Cyclic.RationalBounds.c4_lt}: a primitive sum $T=U+V$ of natural numbers in which $T,U,V$ are all $4$-full satisfies $\max(T,U,V)<2^{74}$. This is proved in \code{Cyclic/Rational.lean} from the degree-$4$ cover \code{Fiber.four}, whose shape is \code{Shape.square} (a root of $w^2+1=0$). The exponents are then capped by \code{cap (m := 73)}, and the remaining range is excluded by \code{Pair.Ranges.rectFour}, whose finite verification is discharged in \code{Pair/Verify.lean} by \code{decide +kernel}.
+\item For reduced exponent $p\ge 5$, \code{Pair.allFour} applies \code{Cyclic.RationalBounds.c4_lt}: a primitive sum $T=U+V$ of natural numbers in which $T,U,V$ are all $4$-full satisfies $\max(T,U,V)<2^{74}$. This is proved in \code{Cyclic/Rational.lean} from the degree-$4$ cover \code{Fiber.four}, whose shape is \code{Shape.square} (a root of $w^2+1=0$). The exponents are then capped by \code{cap (m := 73)}, and the remaining range is excluded by \code{Pair.Ranges.rectFour}, checked in \code{Pair/Verify.lean} by \code{decide +kernel}.
 \end{itemize}
 The degree-$6$ and degree-$12$ bounds (\code{DegreeSix}, \code{DegreeTwelve}) are parameters of \code{Pair.exclude} but are not used by \code{allFour}.
 
@@ -263,12 +263,12 @@ Finite exclusion & Lemma~2.1, enumeration of $271{,}433{,}350$ pairs & Modular s
 \label{tab:compare}
 \end{table}
 
-The Lean route trades a weaker height bound ($2^{74}$ instead of $2^{57}$) for a single simpler cover. The core height inequality is used in both.
+The Lean route uses the weaker bound $2^{74}$ and a single cover. The core height inequality is used in both.
 
 \subsection{Dependency audit}
 \label{subsec:audit}
 
-Import closures were computed at commit \code{25d68c0} (December 19, 2026), not the commit \code{d8a83e95f278} checked on Sutherland's verification page \cite{Sutherland} (last updated December 15, 2026). Between the two commits \code{OAI/NumberTheory/Beal/} is unchanged, but $25$ modules of \code{OAI/NumberTheory/Transcendence/} in the import closure of \code{SpectralBound.Inequality}, \code{Cyclic.Bridge}, \code{Cyclic.LocalEstimate} and \code{Cyclic.Rational} differ ($24$ edited and \code{Tensor/Diagonal/Flavor.lean} added, $298$ lines inserted and $110$ deleted, all in \code{Tensor/Diagonal/} and \code{Tensor/WireGeometry/Crossing.lean}). Lines are counted with \code{wc -l}. ``Closure'' means all modules of \code{OAI/NumberTheory/Beal/} reachable through \code{import} statements, including the root module.
+Import closures were computed at commit \code{25d68c0} (December 19, 2026), not the commit \code{d8a83e95f278} checked on Sutherland's verification page \cite{Sutherland} (last updated December 15, 2026). Between the two commits \code{OAI/NumberTheory/Beal/} is unchanged, but $25$ modules of \code{OAI/NumberTheory/Transcendence/} in the import closure of \code{SpectralBound.Inequality}, \code{Cyclic.Bridge}, \code{Cyclic.LocalEstimate} and \code{Cyclic.Rational} differ ($24$ edited and \code{Tensor/Diagonal/Flavor.lean} added, $298$ lines inserted and $110$ deleted, all in \code{Tensor/Diagonal/} and \code{Tensor/WireGeometry/Crossing.lean}). Lines are counted with \code{wc -l}. A closure is the set of modules of \code{OAI/NumberTheory/Beal/} reachable through \code{import} statements, including the root module.
 
 \begin{table}[ht]
 \centering
@@ -287,13 +287,13 @@ Pruned FLT-specific import subgraph (see text) & $553$ & $78{,}466$ & $80.0$ & $
 \label{tab:audit}
 \end{table}
 
-As written, \code{Main.lean} imports all branches of the Beal proof, so the literal import closure of \code{FermatLastTheorem.lean} is all $655$ files. The pruned subgraph replaces the imports of \code{Main.lean} by \code{Signatures}, \code{SpectralBound.Inequality}, \code{Cyclic.LocalEstimate}, \code{Cyclic.Bridge}, \code{Cyclic.Rational} and \code{Pair}; those of \code{Pair.lean} by \code{ReducedPowers}, \code{Cyclic.RationalBounds} and \code{Pair.Rectangles} (with Mathlib's \code{Mathlib.NumberTheory.FLT.Four}); and those of \code{SmallSignatures.lean} by \code{ReducedPowers} (with \code{Mathlib.NumberTheory.FLT.Three}). This matches the exits listed above. The resulting closure has $553$ files and $78{,}466$ lines. It contains none of \code{DegreeSix}, \code{DegreeTwelve}, \code{Klein}, \code{Edwards}, \code{Mordell}, \code{TwoCubes}, \code{Eisenstein} or \code{QuarticCube}, and it contains the eight files \code{Pair.lean}, \code{Pair/Ranges.lean}, \code{Pair/Rectangles.lean}, \code{Pair/Sieve.lean}, \code{Pair/SieveProof.lean}, \code{Pair/Verify.lean}, \code{Pair/Wheel.lean} and \code{Pair/WheelProof.lean}. Two of them, \code{Pair/Verify.lean} and \code{Pair/WheelProof.lean}, use \code{decide +kernel}. This is one pruning matching the exits above; it is not claimed to be minimal, and it is not a separately compiled FLT-only development.
+As written, \code{Main.lean} imports all branches of the Beal proof, so the literal import closure of \code{FermatLastTheorem.lean} is all $655$ files. The pruned subgraph replaces the imports of \code{Main.lean} by \code{Signatures}, \code{SpectralBound.Inequality}, \code{Cyclic.LocalEstimate}, \code{Cyclic.Bridge}, \code{Cyclic.Rational} and \code{Pair}; those of \code{Pair.lean} by \code{ReducedPowers}, \code{Cyclic.RationalBounds} and \code{Pair.Rectangles} (with Mathlib's \code{Mathlib.NumberTheory.FLT.Four}); and those of \code{SmallSignatures.lean} by \code{ReducedPowers} (with \code{Mathlib.NumberTheory.FLT.Three}). The resulting closure has $553$ files and $78{,}466$ lines. It contains none of \code{DegreeSix}, \code{DegreeTwelve}, \code{Klein}, \code{Edwards}, \code{Mordell}, \code{TwoCubes}, \code{Eisenstein} or \code{QuarticCube}, and it contains \code{Pair.lean}, \code{Pair/Ranges.lean}, \code{Pair/Rectangles.lean}, \code{Pair/Sieve.lean}, \code{Pair/SieveProof.lean}, \code{Pair/Verify.lean}, \code{Pair/Wheel.lean} and \code{Pair/WheelProof.lean}. Of these, \code{Pair/Verify.lean} and \code{Pair/WheelProof.lean} use \code{decide +kernel}. This pruning matches the exits above; it is not claimed to be minimal, and it is not a separately compiled FLT-only development.
 
 The directory \code{OAI/NumberTheory/Beal/} directly imports $43$ modules from other parts of \code{OAI} (in \code{Transcendence}, \code{ExtendedRiemannHypothesis.Price}, \code{ABC}, \code{Combinatorics} and \code{SetTheory}). All $43$ are imported from within the closure of \code{SpectralBound.Inequality}. Following imports transitively, these $43$ modules depend on $271$ modules outside \code{OAI/NumberTheory/Beal/}, comprising $78{,}278$ lines.
 
 \subsection{Specializing \texorpdfstring{\code{Fiber.four}}{Fiber.four} to higher exponents}
 
-In \code{Cyclic/FiberLocal.lean}, a pair $(M,j)$ is \emph{valid} for a fibre $F$ if $F.\mathrm{minM}\le M$, $j\le F.\mathrm{cap}\cdot (M-1)/M$, and $2j\le F.\mathrm{unitGain}(M,\mathrm{true})+F.\mathrm{unitGain}(M,F.\mathrm{same})$. For $F=\mathtt{four}$ one has $\mathrm{minM}=4$, $\mathrm{cap}=5/6$, $\mathrm{same}=\mathrm{false}$, $q=21/8$, and
+In \code{Cyclic/FiberLocal.lean}, a pair $(M,j)$ is \emph{valid} for a fibre $F$ if $F.\mathrm{minM}\le M$, $j\le F.\mathrm{cap}\cdot (M-1)/M$, and $2j\le F.\mathrm{unitGain}(M,\mathrm{true})+F.\mathrm{unitGain}(M,F.\mathrm{same})$. For $F=\mathtt{four}$, $\mathrm{minM}=4$, $\mathrm{cap}=5/6$, $\mathrm{same}=\mathrm{false}$, $q=21/8$, and
 \[
 \mathrm{unitGain}(M,s)= \frac{2\bigl(e^{-\sigma_s/2}\sqrt q\,\sqrt{d(2-d)}-1\bigr)}{q-1},\qquad d=\frac{M-1}{M},
 \]
@@ -304,11 +304,11 @@ j\log T\le \frac{\log 2+\log T}{2}+\mathtt{four}.\mathrm{expense}(1),\qquad \mat
 
 \begin{proposition}[Numerical specialization]
 \label{prop:fiber}
-For $M\in\{4,5,7,11,37\}$ and for $M\to\infty$, let $j_M$ be the largest $j$ satisfying the two upper bounds in the validity criterion for \code{Fiber.four}. The values are those in Table~\ref{tab:fiber}. With the upper bound $2.020$ for the expense, the resulting bound is
+For $M\in\{4,5,7,11,37\}$ and for $M\to\infty$, let $j_M$ be the largest $j$ satisfying the two upper bounds in the validity criterion for \code{Fiber.four}. With the upper bound $2.020$ for the expense,
 \[
 \beta_M=\frac{\tfrac12+2.020/\log 2}{j_M-\tfrac12}.
 \]
-Here $j_M=\min\bigl\{\tfrac56\cdot\tfrac{M-1}{M},\,\tfrac12\bigl(\mathrm{unitGain}(M,\mathrm{true})+\mathrm{unitGain}(M,\mathrm{false})\bigr)\bigr\}$ is the exact value; the values of $j_M$ displayed in Table~\ref{tab:fiber} are rounded to six decimals, whereas each $\beta_M$ is evaluated from the unrounded $j_M$ and then rounded upward to two decimals. If the conclusion of \code{on_PrimSum} is available at this $(M,j_M)$, then a primitive sum $T=U+V$ in which $T$ is $M$-full and $U,V$ are $4$-full satisfies $\log_2 T< \beta_M$, with $\beta_M$ as tabulated.
+Here $j_M=\min\bigl\{\tfrac56\cdot\tfrac{M-1}{M},\,\tfrac12\bigl(\mathrm{unitGain}(M,\mathrm{true})+\mathrm{unitGain}(M,\mathrm{false})\bigr)\bigr\}$; the values of $j_M$ in Table~\ref{tab:fiber} are rounded to six decimals, and each $\beta_M$ is evaluated from the unrounded $j_M$ and rounded upward to two decimals. If the conclusion of \code{on_PrimSum} is available at this $(M,j_M)$, then a primitive sum $T=U+V$ in which $T$ is $M$-full and $U,V$ are $4$-full satisfies $\log_2 T<\beta_M$, with $\beta_M$ as tabulated.
 \end{proposition}
 
 \begin{table}[ht]
@@ -330,9 +330,9 @@ $\infty$ & $0.763305$ & $0.446040$ & $0.604673$ & $0.104673$ & $32.62$ & --- \\
 \label{tab:fiber}
 \end{table}
 
-The hypothesis in Proposition~\ref{prop:fiber} is a numerical computation together with the assumption that the existing formal argument, which invokes \code{Valid} at $M=4$, can be run at $M\ge 5$ when $T$ is $M$-full. This has not been formalized. For FLT with prime exponent $p\ge 5$, all three terms are $p$-full, so one may take $M=p$. The table then suggests $z^p<2^{50.52}$ for $p=5$, and $z<2$ for $p\ge 37$. Combined with the parity bound, the same specialization already excludes every prime $p\ge 7$. The specialized unit gains are strictly increasing in $M$ for $M\ge 4$: $d=(M-1)/M$ is strictly increasing, hence so is $d(2-d)=1-1/M^2$, and therefore so are $\mathrm{unitGain}(M,\mathrm{true})$, $\mathrm{unitGain}(M,\mathrm{false})$ and the cap bound $\tfrac56\cdot\tfrac{M-1}{M}$. Thus $j_M$ is strictly increasing, and, since $j_M>\tfrac12$ and the numerator of $\beta_M$ is constant, $\beta_M$ is strictly decreasing. For a primitive solution of prime exponent $p\ge 7$, all three terms are $7$-full, so Proposition~\ref{prop:fiber} at $M=7$ would give $z^p<2^{\beta_7}<2^{39.78}$, while Lemma~\ref{lem:parity} gives $z^p>2^{p(p-1)}\ge 2^{7\cdot 6}=2^{42}$. Under the same unformalized hypothesis at $M=7$, the degree-$4$ cover alone would exclude every prime $p\ge 7$; monotonicity gives $z^p<2^{\beta_p}\le 2^{\beta_7}$ if the specialization is run at $M=p$. Section~\ref{sec:endgame} already removes the finite search given Theorem~1.2, so this is recorded only as a structural observation about the Lean development.
+Proposition~\ref{prop:fiber} assumes that the formal argument, which invokes \code{Valid} at $M=4$, can be run at $M\ge 5$ when $T$ is $M$-full. This has not been formalized. For FLT with prime exponent $p\ge 5$, all three terms are $p$-full, so one may take $M=p$. The table then suggests $z^p<2^{50.52}$ for $p=5$, and $z<2$ for $p\ge 37$. The specialized unit gains are strictly increasing in $M$ for $M\ge 4$: $d=(M-1)/M$ is strictly increasing, hence so is $d(2-d)=1-1/M^2$, and therefore so are $\mathrm{unitGain}(M,\mathrm{true})$, $\mathrm{unitGain}(M,\mathrm{false})$ and the cap bound $\tfrac56\cdot\tfrac{M-1}{M}$. Thus $j_M$ is strictly increasing, and, since $j_M>\tfrac12$ and the numerator of $\beta_M$ is constant, $\beta_M$ is strictly decreasing. For a primitive solution of prime exponent $p\ge 7$, all three terms are $7$-full, so Proposition~\ref{prop:fiber} at $M=7$ would give $z^p<2^{\beta_7}<2^{39.78}$, while Lemma~\ref{lem:parity} gives $z^p>2^{p(p-1)}\ge 2^{7\cdot 6}=2^{42}$. Under the same unformalized hypothesis at $M=7$, the degree-$4$ cover alone would exclude every prime $p\ge 7$; monotonicity gives $z^p<2^{\beta_p}\le 2^{\beta_7}$ if the specialization is run at $M=p$. Section~\ref{sec:endgame} already removes the finite search given Theorem~1.2, so this is recorded only as a structural observation about the Lean development.
 
-Appendix~\ref{app:direct74} bypasses both custom specializations: it uses only the public bound \code{c4_lt}, $z^p<2^{74}$, from \code{Cyclic.Rational}, with elementary arguments for $p=5$ and $p=7$. The companion file \code{lean/Direct74.lean} imports only \code{Cyclic.Rational} and so avoids the \code{Pair.*} sieve, leaving no \code{decide +kernel} files in the upstream Lean closure.
+Appendix~\ref{app:direct74} uses only the public bound \code{c4_lt}, $z^p<2^{74}$, from \code{Cyclic.Rational}, with elementary arguments for $p=5$ and $p=7$. The companion file \code{lean/Direct74.lean} imports only \code{Cyclic.Rational} and so avoids the \code{Pair.*} sieve, leaving no \code{decide +kernel} files in the upstream Lean closure.
 \section{Analytical limitations of one-layer proximity estimates}
 \label{sec:obstructions}
 
